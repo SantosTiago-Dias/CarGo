@@ -7,6 +7,7 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.example.cargo.MainActivity
 import com.example.cargo.R
 import data.AuthRepository
 
@@ -27,7 +28,8 @@ class LoginActivity : AppCompatActivity() {
 
         if (auth.getCurrentUser() != null)
         {
-            setContentView(R.layout.activity_main)
+            goToMain()
+            return
         }
         setContentView(R.layout.activity_login);
 
@@ -58,21 +60,21 @@ class LoginActivity : AppCompatActivity() {
 
         loginBtn.isEnabled = false
 
-        auth.login(email,password){task ->
-            if (task.isSuccessful)
-            {
-                Toast.makeText(this, "Login sucessfel", Toast.LENGTH_SHORT).show()
-                setContentView(R.layout.activity_main);
-            }
-            else
-            {
-                Toast.makeText(this,"Login Failed", Toast.LENGTH_SHORT).show()
+        auth.login(email, password) { task ->
+            if (task.isSuccessful) {
+                Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show()
+                goToMain()
+            } else {
+                Toast.makeText(this, "Login failed", Toast.LENGTH_SHORT).show()
                 loginBtn.isEnabled = true
             }
         }
+    }
 
-
-
-
+    private fun goToMain() {
+        val intent = Intent(this, MainActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
+        finish()
     }
 }
