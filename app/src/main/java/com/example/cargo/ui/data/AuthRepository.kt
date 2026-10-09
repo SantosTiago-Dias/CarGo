@@ -1,4 +1,4 @@
-package data
+package com.example.cargo.ui.data
 
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.Firebase

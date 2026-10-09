@@ -6,7 +6,7 @@
     android:orientation="vertical"
     android:padding="24dp"
     android:gravity="center"
-    tools:context=".ui.RegisterActivity">
+    tools:context=".ui.activity.RegisterActivity">
     <!-- Title -->
     <TextView
         android:layout_width="wrap_content"

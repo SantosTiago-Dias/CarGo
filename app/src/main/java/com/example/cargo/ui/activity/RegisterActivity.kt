@@ -1,4 +1,4 @@
-package com.example.cargo.ui
+package com.example.cargo.ui.activity
 
 import android.content.Intent
 import android.os.Bundle
@@ -8,7 +8,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.cargo.R
-import data.AuthRepository
+import com.example.cargo.ui.data.AuthRepository
 
 class RegisterActivity : AppCompatActivity() {
 

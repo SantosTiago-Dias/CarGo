@@ -15,7 +15,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.CarGo">
         <activity
-            android:name=".ui.LoginActivity"
+            android:name=".ui.activity.LoginActivity"
             android:exported="true"
             android:theme="@style/Theme.CarGo"
             android:windowSoftInputMode="adjustResize">
@@ -26,7 +26,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".ui.RegisterActivity" />
+        <activity android:name=".ui.activity.RegisterActivity" />
 
         <activity android:name=".MainActivity" />
     </application>

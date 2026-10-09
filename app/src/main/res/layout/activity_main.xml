@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Garagem screen. Needs Material Components (com.google.android.material) in your theme.
-  Replace the @android:drawable placeholders with your own icons (res/drawable)
-  and the @android:color/darker_gray image backgrounds with your car photos.
--->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -13,7 +8,7 @@
     android:orientation="vertical"
     tools:context=".MainActivity">
 
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -45,7 +40,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
-                    android:layout_alignParentBottom="true"
+                    android:layout_centerVertical="true"
                     android:textColor="#FFFFFF"
                     android:textSize="28sp"
                     android:textStyle="bold" />
@@ -73,13 +68,13 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:gravity="center_horizontal"
                         android:orientation="vertical">
 
                         <TextView
                             android:id="@+id/CarsFound"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-
                             android:textColor="#B488FF"
                             android:textSize="24sp"
                             android:textStyle="bold" />
@@ -96,12 +91,14 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:gravity="center_horizontal"
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/RareCars"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:id="@+id/RareCars"
+                            android:text="0"
                             android:textColor="#FFFFFF"
                             android:textSize="24sp"
                             android:textStyle="bold" />
@@ -118,12 +115,14 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:gravity="center_horizontal"
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/SetsStarted"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="04"
+                            android:text="0"
                             android:textColor="#FFFFFF"
                             android:textSize="24sp"
                             android:textStyle="bold" />
@@ -131,7 +130,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="SETS STARTED"
+                            android:text="SETS INICIADOS"
                             android:textColor="#8A7FA3"
                             android:textSize="9sp" />
                     </LinearLayout>
@@ -160,24 +159,14 @@
                     <ImageView
                         android:layout_width="18dp"
                         android:layout_height="18dp"
+                        android:contentDescription="@null"
                         android:src="@android:drawable/ic_menu_search"
                         app:tint="#8A7FA3" />
-
-                    <EditText
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:background="@null"
-                        android:hint="Search make or model"
-                        android:inputType="text"
-                        android:textColor="#FFFFFF"
-                        android:textColorHint="#8A7FA3"
-                        android:textSize="13sp" />
 
                     <ImageView
                         android:layout_width="18dp"
                         android:layout_height="18dp"
+                        android:contentDescription="@null"
                         android:src="@android:drawable/ic_menu_sort_by_size"
                         app:tint="#8A7FA3" />
                 </LinearLayout>
@@ -202,7 +191,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="All cars"
+                            android:text="Todos os carros"
                             android:textColor="#FFFFFF"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -223,7 +212,8 @@
                         android:textSize="13sp" />
                 </LinearLayout>
 
-                <TextView
+                <Button
+                    android:id="@+id/btnAddCar"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
@@ -232,248 +222,17 @@
                     android:textSize="11sp" />
             </RelativeLayout>
 
-            <!-- Cars grid -->
+            <!-- Cars grid (filled from the database) -->
 
             <!-- Progress card -->
-            <GridLayout
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/carsRecycler"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:columnCount="2">
-
-                <!-- Card 1: Porsche -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:layout_margin="5dp"
-                    app:cardBackgroundColor="#1A1228"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="#2E2144"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="8dp">
-
-                        <FrameLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="80dp">
-
-                            <ImageView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:background="#2A2A2A"
-                                android:scaleType="centerCrop"
-                                tools:ignore="ContentDescription" />
-                            <!-- android:src="@drawable/porsche_911_gt3" -->
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="top|end"
-                                android:layout_margin="4dp"
-                                android:background="#B488FF"
-                                android:paddingStart="5dp"
-                                android:paddingTop="1dp"
-                                android:paddingEnd="5dp"
-                                android:paddingBottom="1dp"
-                                android:text="NEW"
-                                android:textColor="#FFFFFF"
-                                android:textSize="8sp"
-                                android:textStyle="bold" />
-                        </FrameLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="PORSCHE"
-                            android:textColor="#8A7FA3"
-                            android:textSize="8sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="911 GT3"
-                            android:textColor="#FFFFFF"
-                            android:textSize="17sp"
-                            android:textStyle="bold" />
-
-                        <RelativeLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Raro"
-                                android:textColor="#B488FF"
-                                android:textSize="9sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_alignParentEnd="true"
-                                android:text="1 spot"
-                                android:textColor="#8A7FA3"
-                                android:textSize="9sp" />
-                        </RelativeLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Card 2: Nissan -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:layout_margin="5dp"
-                    app:cardBackgroundColor="#1A1228"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="#2E2144"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="8dp">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="80dp"
-                            android:background="#1B3A6B"
-                            android:scaleType="centerCrop"
-                            tools:ignore="ContentDescription" />
-                        <!-- android:src="@drawable/nissan_skyline_gtr" -->
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="NISSAN"
-                            android:textColor="#8A7FA3"
-                            android:textSize="8sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Skyline GT-R"
-                            android:textColor="#FFFFFF"
-                            android:textSize="17sp"
-                            android:textStyle="bold" />
-
-                        <RelativeLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Raro"
-                                android:textColor="#B488FF"
-                                android:textSize="9sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_alignParentEnd="true"
-                                android:text="3 spots"
-                                android:textColor="#8A7FA3"
-                                android:textSize="9sp" />
-                        </RelativeLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Card 3: BMW -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:layout_margin="5dp"
-                    app:cardBackgroundColor="#1A1228"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="#2E2144"
-                    app:strokeWidth="1dp">
-
-
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Card 4: Ferrari -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:layout_margin="5dp"
-                    app:cardBackgroundColor="#1A1228"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="#2E2144"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="8dp">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="80dp"
-                            android:background="#8E1B1B"
-                            android:scaleType="centerCrop"
-                            tools:ignore="ContentDescription" />
-                        <!-- android:src="@drawable/ferrari_f40" -->
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="FERRARI"
-                            android:textColor="#8A7FA3"
-                            android:textSize="8sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="F40"
-                            android:textColor="#FFFFFF"
-                            android:textSize="17sp"
-                            android:textStyle="bold" />
-
-                        <RelativeLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Lendário"
-                                android:textColor="#B488FF"
-                                android:textSize="9sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_alignParentEnd="true"
-                                android:text="1 spot"
-                                android:textColor="#8A7FA3"
-                                android:textSize="9sp" />
-                        </RelativeLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </GridLayout>
+                android:nestedScrollingEnabled="false"
+                tools:itemCount="4"
+                tools:listitem="@layout/item_car" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -495,6 +254,7 @@
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
+                        android:contentDescription="@null"
                         android:src="@android:drawable/ic_menu_myplaces"
                         app:tint="#B488FF" />
 
@@ -510,23 +270,26 @@
                             android:layout_height="wrap_content">
 
                             <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Pontos para o proximo nível"
-                                android:textColor="#FFFFFF"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
-
-                            <TextView
+                                android:id="@+id/progressCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_alignParentEnd="true"
                                 android:text="5 / 12"
                                 android:textColor="#8A7FA3"
                                 android:textSize="10sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_toStartOf="@id/progressCount"
+                                android:text="@string/pontos_para_o_pr_ximo_n_vel"
+                                android:textColor="#FFFFFF"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
                         </RelativeLayout>
 
                         <ProgressBar
+                            android:id="@+id/levelProgress"
                             style="?android:attr/progressBarStyleHorizontal"
                             android:layout_width="match_parent"
                             android:layout_height="4dp"
@@ -536,18 +299,10 @@
                             android:progressBackgroundTint="#3A2A55"
                             android:progressTint="#B488FF" />
                     </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:text="›"
-                        android:textColor="#8A7FA3"
-                        android:textSize="20sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 
     <!-- Bottom navigation -->
     <View
@@ -571,6 +326,7 @@
             <ImageView
                 android:layout_width="22dp"
                 android:layout_height="22dp"
+                android:contentDescription="@null"
                 android:src="@android:drawable/ic_menu_camera"
                 app:tint="#8A7FA3" />
 
@@ -578,9 +334,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Foto"
-                android:textColor="#8A7FA3"
-                android:textSize="10sp" />
+                android:text="@string/foto"
+                android:textColor="#8A7FA3" />
         </LinearLayout>
 
         <LinearLayout
@@ -593,6 +348,7 @@
             <ImageView
                 android:layout_width="22dp"
                 android:layout_height="22dp"
+                android:contentDescription="@null"
                 android:src="@android:drawable/ic_menu_agenda"
                 app:tint="#B488FF" />
 
@@ -600,9 +356,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Garagem"
+                android:text="@string/garagem"
                 android:textColor="#B488FF"
-                android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -616,6 +371,7 @@
             <ImageView
                 android:layout_width="22dp"
                 android:layout_height="22dp"
+                android:contentDescription="@null"
                 android:src="@android:drawable/ic_menu_myplaces"
                 app:tint="#8A7FA3" />
 
@@ -623,9 +379,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Perfil"
+                android:text="@string/perfil"
                 android:textColor="#8A7FA3"
-                android:textSize="10sp" />
+                />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
