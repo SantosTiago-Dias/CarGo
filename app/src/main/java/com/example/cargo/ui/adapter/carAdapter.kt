@@ -3,7 +3,9 @@ package com.example.cargo.ui.adapter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.net.toUri
 import androidx.recyclerview.widget.RecyclerView
 import com.example.cargo.R
 import com.example.cargo.ui.Model.Car
@@ -15,6 +17,7 @@ class CarAdapter(private var cars: List<Car> = emptyList()) :
     class VH(view: View) : RecyclerView.ViewHolder(view) {
         val brand: TextView = view.findViewById(R.id.carBrand)
         val model: TextView = view.findViewById(R.id.carModel)
+        val carImage : ImageView = view.findViewById(R.id.carImage)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH =
@@ -24,6 +27,8 @@ class CarAdapter(private var cars: List<Car> = emptyList()) :
         val car = cars[position]
         holder.brand.text = car.make.uppercase()
         holder.model.text = car.model
+        holder.carImage.setImageURI(car.image.toUri())
+
     }
 
     override fun getItemCount() = cars.size
