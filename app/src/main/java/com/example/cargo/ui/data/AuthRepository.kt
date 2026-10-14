@@ -17,7 +17,6 @@ class AuthRepository {
             return null
     }
 
-
     fun login(email: String, password: String, listener: OnCompleteListener<AuthResult>) {
         auth.signInWithEmailAndPassword(email, password).addOnCompleteListener(listener)
     }

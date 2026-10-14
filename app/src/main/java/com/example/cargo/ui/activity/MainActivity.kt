@@ -3,16 +3,15 @@ package com.example.cargo
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
+
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.cargo.databinding.ActivityMainBinding
-import com.example.cargo.ui.Model.Car
+import com.example.cargo.ui.activity.CameraActivity
 import com.example.cargo.ui.activity.LoginActivity
-import com.example.cargo.ui.activity.RegisterActivity
-import com.example.cargo.ui.activity.randomCar
 import com.example.cargo.ui.adapter.CarAdapter
 import com.example.cargo.ui.data.AuthRepository
 import com.example.cargo.ui.database.CarDBHelper
@@ -21,10 +20,10 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private val auth = AuthRepository()
-    private lateinit var addCar: Button
     private lateinit var carDB: CarDBHelper
 
     private lateinit var numberCar: TextView
+    private lateinit var photoButton: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,14 +32,16 @@ class MainActivity : AppCompatActivity() {
 
         carDB = CarDBHelper(this)
         numberCar = findViewById(R.id.CarsFound)
+        photoButton = findViewById(R.id.Photo)
 
-        //TODO:REMOVE AFTER
-        addCar = findViewById(R.id.btnAddCar)
-        addCar.setOnClickListener {
-            addRandomCar()
+
+
+        photoButton.setOnClickListener {
+            gotoCamera()
         }
-
     }
+
+
 
     override fun onStart() {
         super.onStart()
@@ -57,14 +58,6 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         carDB.close()
         super.onDestroy()
-    }
-    private fun addRandomCar() {
-        val result = carDB.insertCar(randomCar())
-        if (result != -1L) {
-            refreshCars()
-        } else {
-            Toast.makeText(this, "Erro ao guardar o carro", Toast.LENGTH_SHORT).show()
-        }
     }
 
 
@@ -86,4 +79,8 @@ class MainActivity : AppCompatActivity() {
         finish()
     }
 
+    fun gotoCamera() {
+        startActivity(Intent(this, CameraActivity::class.java))
+        finish()
+    }
 }

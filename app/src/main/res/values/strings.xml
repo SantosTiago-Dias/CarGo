@@ -65,4 +65,7 @@
     <string name="perfil">Perfil</string>
     <string name="foto">Foto</string>
     <string name="pontos_para_o_pr_ximo_n_vel">Pontos para o próximo nível</string>
+    <string name="title_activity_photo">PhotoActivity</string>
+    <string name="tirar_foto">Tirar Foto</string>
+    <string name="close">Close</string>
 </resources>

@@ -2,6 +2,7 @@ package com.example.cargo.ui.database
 
 import android.content.ContentValues
 import android.content.Context
+import android.database.Cursor
 import com.example.cargo.ui.Model.Car
 
 class CarDBHelper(context: Context) : DBHelper(context) {
@@ -12,34 +13,19 @@ class CarDBHelper(context: Context) : DBHelper(context) {
             TABLE_CARS, null, null, null, null, null, "$COLUMN_ID DESC"
         ).use { cursor ->
             while (cursor.moveToNext()) {
-                cars.add(
-                    Car(
-                        id = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ID)),
-                        model = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_MODEL)),
-                        brand = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_BRAND))
-                    )
-                )
+                cars.add(cursor.toCar())
             }
         }
         return cars
     }
+
     fun insertCar(car: Car): Long {
-        val values = ContentValues().apply {
-            put(COLUMN_MODEL, car.model)
-            put(COLUMN_BRAND, car.brand)
-        }
-        return writableDatabase.insert(TABLE_CARS, null, values)
+        return writableDatabase.insert(TABLE_CARS, null, car.toContentValues())
     }
 
-
-
     fun updateCar(id: Long, car: Car): Int {
-        val values = ContentValues().apply {
-            put(COLUMN_MODEL, car.model)
-            put(COLUMN_BRAND, car.brand)
-        }
         return writableDatabase.update(
-            TABLE_CARS, values, "$COLUMN_ID = ?", arrayOf(id.toString())
+            TABLE_CARS, car.toContentValues(), "$COLUMN_ID = ?", arrayOf(id.toString())
         )
     }
 
@@ -48,4 +34,32 @@ class CarDBHelper(context: Context) : DBHelper(context) {
             TABLE_CARS, "$COLUMN_ID = ?", arrayOf(id.toString())
         )
     }
+
+    // Maps a Car to the column/value pairs used by insert and update
+    private fun Car.toContentValues(): ContentValues = ContentValues().apply {
+        put(COLUMN_MAKE, make)
+        put(COLUMN_MODEL, model)
+        put(COLUMN_RANGE_YEAR, range_year)
+        put(COLUMN_COLOR, color)
+        put(COLUMN_MODIFICATIONS_VISIBLE, modifications_visible)
+        put(COLUMN_MODIFICATION_STATUS, modification_status)
+        put(COLUMN_ENGINE, engine)
+        put(COLUMN_POWER, power)
+        put(COLUMN_CONFIDANTE, confidante)
+        put(COLUMN_IMAGE, image)
+    }
+
+    // Maps the current cursor row to a Car
+    private fun Cursor.toCar(): Car = Car(
+        make = getString(getColumnIndexOrThrow(COLUMN_MAKE)),
+        model = getString(getColumnIndexOrThrow(COLUMN_MODEL)),
+        range_year = getString(getColumnIndexOrThrow(COLUMN_RANGE_YEAR)),
+        color = getString(getColumnIndexOrThrow(COLUMN_COLOR)),
+        modifications_visible = getString(getColumnIndexOrThrow(COLUMN_MODIFICATIONS_VISIBLE)),
+        modification_status = getString(getColumnIndexOrThrow(COLUMN_MODIFICATION_STATUS)),
+        engine = getString(getColumnIndexOrThrow(COLUMN_ENGINE)),
+        power = getInt(getColumnIndexOrThrow(COLUMN_POWER)),
+        confidante = getFloat(getColumnIndexOrThrow(COLUMN_CONFIDANTE)),
+        image = getString(getColumnIndexOrThrow(COLUMN_IMAGE))
+    )
 }

@@ -22,7 +22,7 @@ class CarAdapter(private var cars: List<Car> = emptyList()) :
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val car = cars[position]
-        holder.brand.text = car.brand.uppercase()
+        holder.brand.text = car.make.uppercase()
         holder.model.text = car.model
     }
 
