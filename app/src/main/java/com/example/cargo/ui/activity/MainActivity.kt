@@ -7,15 +7,18 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.commit
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.cargo.databinding.ActivityMainBinding
+import com.example.cargo.ui.Fragment.DataCarFragment
 import com.example.cargo.ui.activity.CameraActivity
 import com.example.cargo.ui.activity.LoginActivity
 import com.example.cargo.ui.adapter.CarAdapter
 import com.example.cargo.ui.data.AuthRepository
 import com.example.cargo.ui.database.CarDBHelper
 
+//TODO: Separar a main activity do menu
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
@@ -33,8 +36,6 @@ class MainActivity : AppCompatActivity() {
         carDB = CarDBHelper(this)
         numberCar = findViewById(R.id.CarsFound)
         photoButton = findViewById(R.id.Photo)
-
-
 
         photoButton.setOnClickListener {
             gotoCamera()
@@ -60,10 +61,19 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    override fun onResume() {
+        super.onResume()
+        refreshCars()
+    }
 
 
     private fun refreshCars() {
-        val adapter = CarAdapter()
+        val adapter = CarAdapter { car ->
+            supportFragmentManager.commit {
+                replace(R.id.fragmentContainer, DataCarFragment.newInstance(car.id))
+                addToBackStack(null)
+            }
+        }
         findViewById<RecyclerView>(R.id.carsRecycler).apply {
             layoutManager = GridLayoutManager(this@MainActivity, 2)
             this.adapter = adapter
@@ -81,6 +91,7 @@ class MainActivity : AppCompatActivity() {
 
     fun gotoCamera() {
         startActivity(Intent(this, CameraActivity::class.java))
-        finish()
     }
+
+
 }

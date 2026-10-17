@@ -3,6 +3,7 @@ package com.example.cargo.ui.Model
 
 //Model Car
 data class Car(
+    val id : Int,
     val make : String,
     val model: String,
     val range_year: String,

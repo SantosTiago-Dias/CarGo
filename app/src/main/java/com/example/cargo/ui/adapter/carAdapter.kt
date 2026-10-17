@@ -11,7 +11,7 @@ import com.example.cargo.R
 import com.example.cargo.ui.Model.Car
 
 //RecyclerView
-class CarAdapter(private var cars: List<Car> = emptyList()) :
+class CarAdapter(private var cars: List<Car> = emptyList(), private val onCarClick: (Car) -> Unit) :
     RecyclerView.Adapter<CarAdapter.VH>() {
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
@@ -28,6 +28,7 @@ class CarAdapter(private var cars: List<Car> = emptyList()) :
         holder.brand.text = car.make.uppercase()
         holder.model.text = car.model
         holder.carImage.setImageURI(car.image.toUri())
+        holder.itemView.setOnClickListener { onCarClick(car) }
 
     }
 

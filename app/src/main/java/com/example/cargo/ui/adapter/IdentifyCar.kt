@@ -107,6 +107,7 @@ class IdentifyCar{
                         Log.e("GroqError", carData.toString())
 
                         val car = Car(
+                            id = 0,
                             make = carData.getString("make"),
                             model = carData.getString("model"),
                             range_year = carData.getString("range_year"),

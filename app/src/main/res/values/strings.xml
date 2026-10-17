@@ -68,4 +68,10 @@
     <string name="title_activity_photo">PhotoActivity</string>
     <string name="tirar_foto">Tirar Foto</string>
     <string name="close">Close</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="horsepower">HORSEPOWER</string>
+    <string name="engine">Engine</string>
+    <string name="color">Color</string>
+    <string name="modifications">Modifications\n</string>
 </resources>

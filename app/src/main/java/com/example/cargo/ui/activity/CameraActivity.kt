@@ -117,7 +117,6 @@ class CameraActivity : AppCompatActivity() {
         val capture = imageCapture ?: return
 
         // Saved in the app's own Pictures folder (no storage permission needed)
-        //TODO: Change the place where the photos are saved
         val dir = getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: filesDir
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(System.currentTimeMillis())
         val photoFile = File(dir, "IMG_$timestamp.jpg")
@@ -134,13 +133,13 @@ class CameraActivity : AppCompatActivity() {
                         photoFile,
                         onSuccess = { car ->
                             CarDBHelper(this@CameraActivity).insertCar(car)
+                            Toast.makeText(this@CameraActivity, "Carro adicionado com sucesso", Toast.LENGTH_SHORT).show()
+                            finish()
                         },
                         onError = { msg ->
                             Toast.makeText(this@CameraActivity, msg, Toast.LENGTH_SHORT).show()
                         }
                     )
-                    Toast.makeText(this@CameraActivity, "Carro adicionado com sucesso", Toast.LENGTH_SHORT).show()
-                    gotoGarage()
                 }
 
                 override fun onError(exception: ImageCaptureException) {
@@ -151,11 +150,6 @@ class CameraActivity : AppCompatActivity() {
                 }
             }
         )
-    }
-
-    fun gotoGarage()
-    {
-        startActivity(Intent(this, MainActivity::class.java))
     }
 
     companion object {

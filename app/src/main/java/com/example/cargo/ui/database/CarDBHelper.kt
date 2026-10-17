@@ -19,6 +19,14 @@ class CarDBHelper(context: Context) : DBHelper(context) {
         return cars
     }
 
+    fun getCarById(carId: Int) : Car? {
+        readableDatabase.query(
+            TABLE_CARS, null, "$COLUMN_ID = $carId", null, null, null, "$COLUMN_ID DESC"
+        ).use { cursor ->
+            return if (cursor.moveToFirst()) cursor.toCar() else null
+        }
+    }
+
     fun insertCar(car: Car): Long {
         return writableDatabase.insert(TABLE_CARS, null, car.toContentValues())
     }
@@ -51,6 +59,7 @@ class CarDBHelper(context: Context) : DBHelper(context) {
 
     // Maps the current cursor row to a Car
     private fun Cursor.toCar(): Car = Car(
+        id = getInt(getColumnIndexOrThrow(COLUMN_ID)),
         make = getString(getColumnIndexOrThrow(COLUMN_MAKE)),
         model = getString(getColumnIndexOrThrow(COLUMN_MODEL)),
         range_year = getString(getColumnIndexOrThrow(COLUMN_RANGE_YEAR)),
@@ -62,4 +71,6 @@ class CarDBHelper(context: Context) : DBHelper(context) {
         confidante = getFloat(getColumnIndexOrThrow(COLUMN_CONFIDANTE)),
         image = getString(getColumnIndexOrThrow(COLUMN_IMAGE))
     )
+
+
 }
