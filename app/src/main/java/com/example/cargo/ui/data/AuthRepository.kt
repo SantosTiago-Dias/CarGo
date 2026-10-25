@@ -1,28 +1,87 @@
 package com.example.cargo.ui.data
 
+import android.content.Context
+import androidx.appcompat.app.AppCompatActivity
+import com.example.cargo.ui.Model.Player
+import com.example.cargo.ui.cloud.PlayerCloudRepository
+import com.example.cargo.ui.database.PlayerDBHelper
 import com.google.android.gms.tasks.OnCompleteListener
-import com.google.firebase.Firebase
 import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.FirebaseUser
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
-class AuthRepository {
-    private val auth: FirebaseAuth = FirebaseAuth.getInstance()
 
+class AuthRepository(context: Context) : AppCompatActivity() {
+    private val auth = FirebaseAuth.getInstance()
+
+    private val playerDB = PlayerDBHelper(context.applicationContext)
+    private val playerCloudRepository = PlayerCloudRepository()
     //To get current user, if ok return user else return null
-    fun getCurrentUser (): FirebaseUser? {
+    fun getCurrentUser (): Player? {
+
         if (auth.currentUser != null)
-            return auth.currentUser
+        {
+            val playerData = playerDB.getPlayerByEmail(auth.currentUser?.email.toString())
+            return playerData
+        }
         else
             return null
     }
 
-    fun login(email: String, password: String, listener: OnCompleteListener<AuthResult>) {
-        auth.signInWithEmailAndPassword(email, password).addOnCompleteListener(listener)
+    suspend fun login(email: String, password: String, listener: OnCompleteListener<AuthResult>) {
+        //TODO: Implementar metodo de ir buscar os dados que estão na cloud
+        val hashedPassword=PasswordHasher.hash(password,"Bw==")
+        auth.signInWithEmailAndPassword(email, hashedPassword).addOnCompleteListener { task ->
+            listener.onComplete(task)
+            if (task.isSuccessful) {
+                lifecycleScope.launch {
+                    playerCloudRepository.getPlayer(task.result.user?.uid)?.let {
+                        playerDB.insertPlayer(it)
+                    }
+                }
+            }
+        }
     }
 
-    fun register(email: String, password: String, listener: OnCompleteListener<AuthResult>) {
-        auth.createUserWithEmailAndPassword(email, password).addOnCompleteListener(listener)
+    fun register(username: String,email: String,password: String,listener: OnCompleteListener<AuthResult>,onError: (String) -> Unit) {
+        if (playerDB.getPlayerByEmail(email) != null) {
+            onError("Username or email already in use")
+            return
+        }
+
+        val passwordEncrypt = PasswordHasher.hash(password,"Bw==")
+
+        auth.createUserWithEmailAndPassword(email, passwordEncrypt)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    val player = Player(id = 0, email = email, username = username, password = passwordEncrypt, level = 1, progress = 0)
+                    playerDB.insertPlayer(player)
+                    playerCloudRepository.savePlayer(auth.currentUser?.uid,player)
+                }
+                listener.onComplete(task)
+            }
+
+    }
+
+    fun validateInput(username: String,email: String, password: String, confirmPassword: String): String? {
+        if (username.isEmpty())
+        {
+            return "Username required"
+        }
+        if (email.isEmpty()) {
+            return "Email required"
+        }
+        if (password.isEmpty()) {
+            return "Password required"
+        }
+        if (confirmPassword.isEmpty()) {
+            return "Confirm password required"
+        }
+        if (password != confirmPassword) {
+            return "Passwords don't match"
+        }
+        return null
     }
 
     fun logout(){

@@ -9,10 +9,12 @@ open class DBHelper(context: Context) :
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(SQL_CREATE_CARS)
+        db.execSQL(SQL_CREATE_PLAYERS)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         db.execSQL("DROP TABLE IF EXISTS $TABLE_CARS")
+        db.execSQL("DROP TABLE IF EXISTS $TABLE_PLAYERS")
         onCreate(db)
     }
 
@@ -54,5 +56,23 @@ open class DBHelper(context: Context) :
         $COLUMN_IMAGE TEXT NOT NULL
     )
 """
+        // User table
+        const val TABLE_PLAYERS = "players"
+        const val COLUMN_EMAIL = "email"
+        const val COLUMN_PASSWORD = "password"
+        const val COLUMN_USERNAME = "username"
+        const val COLUMN_PROGRESS = "PROGRESS"
+        const val COLUMN_LEVEL = "LEVEL"
+
+        private const val SQL_CREATE_PLAYERS = """
+        CREATE TABLE $TABLE_PLAYERS (
+            $COLUMN_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            $COLUMN_EMAIL TEXT NOT NULL UNIQUE,
+            $COLUMN_PASSWORD TEXT NOT NULL,
+            $COLUMN_USERNAME TEXT NOT NULL,
+            $COLUMN_PROGRESS INT NOT NULL DEFAULT 0,
+            $COLUMN_LEVEL INT NOT NULL DEFAULT 1
+        )
+        """
     }
 }

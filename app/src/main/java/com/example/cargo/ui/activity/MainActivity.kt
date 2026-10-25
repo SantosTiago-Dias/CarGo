@@ -22,7 +22,7 @@ import com.example.cargo.ui.database.CarDBHelper
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private val auth = AuthRepository()
+    private lateinit var auth: AuthRepository
     private lateinit var carDB: CarDBHelper
 
     private lateinit var numberCar: TextView
@@ -32,7 +32,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
+        auth = AuthRepository(this)
         carDB = CarDBHelper(this)
         numberCar = findViewById(R.id.CarsFound)
         photoButton = findViewById(R.id.Photo)
@@ -47,11 +47,8 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         val user = auth.getCurrentUser()
-        if (user == null) {
-            goToLogin()
-            return
-        }
-        binding.username.text = user.email.toString()
+
+        binding.username.text = user?.email ?: "N/A"
 
         refreshCars()
     }

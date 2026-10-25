@@ -16,17 +16,28 @@
         android:textColor="@android:color/black"
         android:textSize="28sp"
         android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/usernameRegister"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:autofillHints="@string/username"
+        android:hint="@string/username"
+        android:inputType="text" />
+
     <EditText
         android:id="@+id/emailRegister"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="@string/email"
+        android:autofillHints="@string/email"
         android:inputType="textEmailAddress" />
 
     <EditText
         android:id="@+id/passwordRegister"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:autofillHints="@string/password_min_6_characters"
         android:hint="@string/password_min_6_characters"
         android:inputType="textPassword" />
 
@@ -34,6 +45,7 @@
         android:id="@+id/confirmPasswordRegister"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:autofillHints="@string/confirm_password"
         android:hint="@string/confirm_password"
         android:inputType="textPassword" />
 

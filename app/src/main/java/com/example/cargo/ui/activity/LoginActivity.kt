@@ -7,9 +7,11 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.example.cargo.MainActivity
 import com.example.cargo.R
 import com.example.cargo.ui.data.AuthRepository
+import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
 
@@ -19,13 +21,14 @@ class LoginActivity : AppCompatActivity() {
 
     private lateinit var registerBtn : TextView
 
-    private val auth = AuthRepository()
+    private lateinit var auth: AuthRepository
+
 
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState);
-
+        auth = AuthRepository(this)
         if (auth.getCurrentUser() != null)
         {
             goToMain()
@@ -38,12 +41,16 @@ class LoginActivity : AppCompatActivity() {
         loginBtn = findViewById(R.id.btnLogin)
         registerBtn = findViewById(R.id.btnRegister)
 
-        loginBtn.setOnClickListener { attemptLogin() }
+        loginBtn.setOnClickListener {
+            lifecycleScope.launch {
+                attemptLogin()
+            }
+        }
         registerBtn.setOnClickListener { startActivity(Intent(this, RegisterActivity::class.java)) }
     }
 
 
-    private fun attemptLogin() {
+    private suspend fun attemptLogin() {
         val email = emailInput.text.toString()
         val password = passwordInput.text.toString()
 
