@@ -48,7 +48,7 @@ class MainActivity : AppCompatActivity() {
         super.onStart()
         val user = auth.getCurrentUser()
 
-        binding.username.text = user?.email ?: "N/A"
+        binding.username.text = user?.username ?: "N/A"
 
         refreshCars()
     }

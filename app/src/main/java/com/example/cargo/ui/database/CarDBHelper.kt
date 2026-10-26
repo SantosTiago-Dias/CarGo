@@ -47,13 +47,13 @@ class CarDBHelper(context: Context) : DBHelper(context) {
     private fun Car.toContentValues(): ContentValues = ContentValues().apply {
         put(COLUMN_MAKE, make)
         put(COLUMN_MODEL, model)
-        put(COLUMN_RANGE_YEAR, range_year)
-        put(COLUMN_COLOR, color)
-        put(COLUMN_MODIFICATIONS_VISIBLE, modifications_visible)
-        put(COLUMN_MODIFICATION_STATUS, modification_status)
-        put(COLUMN_ENGINE, engine)
-        put(COLUMN_POWER, power)
-        put(COLUMN_CONFIDANTE, confidante)
+        put(COLUMN_RANGE_YEAR, range_year ?: "N/A")
+        put(COLUMN_COLOR, color ?: "N/A")
+        put(COLUMN_MODIFICATIONS_VISIBLE, modifications_visible ?: "N/A")
+        put(COLUMN_MODIFICATION_STATUS, modification_status ?: "N/A")
+        put(COLUMN_ENGINE, engine ?: "N/A")
+        put(COLUMN_POWER, power ?: 0)
+        put(COLUMN_CONFIDANTE, confidante ?: 0f)
         put(COLUMN_IMAGE, image)
     }
 

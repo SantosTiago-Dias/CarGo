@@ -110,13 +110,13 @@ class IdentifyCar{
                             id = 0,
                             make = carData.getString("make"),
                             model = carData.getString("model"),
-                            range_year = carData.getString("range_year"),
+                            range_year = carData.optString("range_year","N/A"),
                             color = carData.getString("color"),
                             modifications_visible = carData.optString("modifications_visible", "N/A"),
-                            modification_status = carData.getString("modification_status"),
-                            engine = carData.getString("engine"),
-                            power = carData.getInt("power_hp"),
-                            confidante = carData.getDouble("confidence").toFloat(),
+                            modification_status = carData.optString("modification_status","N/A"),
+                            engine = carData.optString("engine","N/A"),
+                            power = carData.optInt("power_hp",0),
+                            confidante = carData.optDouble("confidence", 0.0).toFloat(),
                             image = image.path
                         )
 

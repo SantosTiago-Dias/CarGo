@@ -3,12 +3,13 @@ package com.example.cargo.ui.data
 import android.content.Context
 import androidx.appcompat.app.AppCompatActivity
 import com.example.cargo.ui.Model.Player
-import com.example.cargo.ui.cloud.PlayerCloudRepository
+import com.example.cargo.ui.cloud.CloudRepository
 import com.example.cargo.ui.database.PlayerDBHelper
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.FirebaseAuth
 import androidx.lifecycle.lifecycleScope
+import com.example.cargo.ui.database.CarDBHelper
 import kotlinx.coroutines.launch
 
 
@@ -16,7 +17,8 @@ class AuthRepository(context: Context) : AppCompatActivity() {
     private val auth = FirebaseAuth.getInstance()
 
     private val playerDB = PlayerDBHelper(context.applicationContext)
-    private val playerCloudRepository = PlayerCloudRepository()
+    private val carsDB = CarDBHelper(context.applicationContext)
+    private val cloudRepository = CloudRepository()
     //To get current user, if ok return user else return null
     fun getCurrentUser (): Player? {
 
@@ -30,14 +32,21 @@ class AuthRepository(context: Context) : AppCompatActivity() {
     }
 
     suspend fun login(email: String, password: String, listener: OnCompleteListener<AuthResult>) {
-        //TODO: Implementar metodo de ir buscar os dados que estão na cloud
         val hashedPassword=PasswordHasher.hash(password,"Bw==")
         auth.signInWithEmailAndPassword(email, hashedPassword).addOnCompleteListener { task ->
             listener.onComplete(task)
             if (task.isSuccessful) {
                 lifecycleScope.launch {
-                    playerCloudRepository.getPlayer(task.result.user?.uid)?.let {
+                    cloudRepository.getPlayer(task.result.user?.uid)?.let {
                         playerDB.insertPlayer(it)
+                    }
+                    cloudRepository.getCars(task.result.user?.uid).let {
+                        if (it.isNotEmpty()) {
+                            it.forEach { car ->
+                                carsDB.insertCar(car)
+                            }
+
+                        }
                     }
                 }
             }
@@ -57,7 +66,7 @@ class AuthRepository(context: Context) : AppCompatActivity() {
                 if (task.isSuccessful) {
                     val player = Player(id = 0, email = email, username = username, password = passwordEncrypt, level = 1, progress = 0)
                     playerDB.insertPlayer(player)
-                    playerCloudRepository.savePlayer(auth.currentUser?.uid,player)
+                    cloudRepository.savePlayer(auth.currentUser?.uid,player)
                 }
                 listener.onComplete(task)
             }

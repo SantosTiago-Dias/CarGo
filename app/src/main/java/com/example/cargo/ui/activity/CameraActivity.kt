@@ -24,6 +24,7 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.android.volley.DefaultRetryPolicy
 import com.android.volley.RequestQueue
 import com.android.volley.Response
@@ -31,7 +32,10 @@ import com.android.volley.toolbox.JsonObjectRequest
 import com.android.volley.toolbox.Volley
 import com.example.cargo.MainActivity
 import com.example.cargo.ui.adapter.IdentifyCar
+import com.example.cargo.ui.cloud.CloudRepository
 import com.example.cargo.ui.database.CarDBHelper
+import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -41,7 +45,8 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 class CameraActivity : AppCompatActivity() {
-    private lateinit var carDB: CarDBHelper
+    private var carDB = CarDBHelper(this)
+    private var cloudRepository = CloudRepository()
     private lateinit var previewView: PreviewView
     private lateinit var captureButton: ImageButton
     private lateinit var closeButton: ImageButton
@@ -132,7 +137,13 @@ class CameraActivity : AppCompatActivity() {
                     identifyCar.getDataFromCar(
                         photoFile,
                         onSuccess = { car ->
-                            CarDBHelper(this@CameraActivity).insertCar(car)
+                            carDB.insertCar(car)
+                            lifecycleScope.launch {
+                                cloudRepository.saveCar(
+                                    FirebaseAuth.getInstance().currentUser?.uid,
+                                    car
+                                )
+                            }
                             Toast.makeText(this@CameraActivity, "Carro adicionado com sucesso", Toast.LENGTH_SHORT).show()
                             finish()
                         },
