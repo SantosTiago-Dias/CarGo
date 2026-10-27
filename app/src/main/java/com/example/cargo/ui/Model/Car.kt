@@ -4,7 +4,7 @@ package com.example.cargo.ui.Model
 //Model Car
 data class Car(
     val id: Int = 0,
-    val make: String = "",
+    val brand: String = "",
     val model: String = "",
     val range_year: String? = "",
     val color: String? = "",

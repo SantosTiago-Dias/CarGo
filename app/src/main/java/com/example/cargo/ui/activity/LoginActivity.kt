@@ -50,7 +50,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
 
-    private suspend fun attemptLogin() {
+    private fun attemptLogin() {
         val email = emailInput.text.toString()
         val password = passwordInput.text.toString()
 

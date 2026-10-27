@@ -25,7 +25,7 @@ class CarAdapter(private var cars: List<Car> = emptyList(), private val onCarCli
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val car = cars[position]
-        holder.brand.text = car.make.uppercase()
+        holder.brand.text = car.brand.uppercase()
         holder.model.text = car.model
         holder.carImage.setImageURI(car.image.toUri())
         holder.itemView.setOnClickListener { onCarClick(car) }

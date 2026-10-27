@@ -30,7 +30,7 @@ open class DBHelper(context: Context) :
         const val TABLE_CARS = "cars"
 
         const val COLUMN_ID = "id"
-        const val COLUMN_MAKE = "make"
+        const val COLUMN_BRAND = "brand"
         const val COLUMN_MODEL = "model"
         const val COLUMN_RANGE_YEAR = "range_year"
         const val COLUMN_COLOR = "color"
@@ -44,7 +44,7 @@ open class DBHelper(context: Context) :
         private const val SQL_CREATE_CARS = """
     CREATE TABLE $TABLE_CARS (
         $COLUMN_ID INTEGER PRIMARY KEY AUTOINCREMENT,
-        $COLUMN_MAKE TEXT NOT NULL,
+        $COLUMN_BRAND TEXT NOT NULL,
         $COLUMN_MODEL TEXT NOT NULL,
         $COLUMN_RANGE_YEAR TEXT NOT NULL,
         $COLUMN_COLOR TEXT NOT NULL,

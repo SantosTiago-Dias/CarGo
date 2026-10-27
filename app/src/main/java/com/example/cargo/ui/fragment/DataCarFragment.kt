@@ -1,4 +1,4 @@
-package com.example.cargo.ui.Fragment
+package com.example.cargo.ui.fragment
 
 import android.net.Uri
 import android.os.Bundle
@@ -31,7 +31,7 @@ class DataCarFragment : Fragment(R.layout.fragment_data_car) {
 
             val car = CarDBHelper(requireContext()).getCarById(carId)
             if (car != null) {
-                view.findViewById<TextView>(R.id.carModel).text = "${car.make} ${car.model}"
+                view.findViewById<TextView>(R.id.carModel).text = "${car.brand} ${car.model}"
                 view.findViewById<TextView>(R.id.carMakeYear).text = car.range_year
                 view.findViewById<TextView>(R.id.carPower).text = car.power.toString()
                 view.findViewById<TextView>(R.id.carEngine).text = car.engine

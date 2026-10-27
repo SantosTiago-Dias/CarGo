@@ -1,6 +1,7 @@
 package com.example.cargo.ui.data
 
 import android.content.Context
+import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import com.example.cargo.ui.Model.Player
 import com.example.cargo.ui.cloud.CloudRepository
@@ -31,23 +32,28 @@ class AuthRepository(context: Context) : AppCompatActivity() {
             return null
     }
 
-    suspend fun login(email: String, password: String, listener: OnCompleteListener<AuthResult>) {
+    fun login(email: String, password: String, listener: OnCompleteListener<AuthResult>) {
         val hashedPassword=PasswordHasher.hash(password,"Bw==")
-        auth.signInWithEmailAndPassword(email, hashedPassword).addOnCompleteListener { task ->
-            listener.onComplete(task)
-            if (task.isSuccessful) {
-                lifecycleScope.launch {
-                    cloudRepository.getPlayer(task.result.user?.uid)?.let {
-                        playerDB.insertPlayer(it)
-                    }
-                    cloudRepository.getCars(task.result.user?.uid).let {
-                        if (it.isNotEmpty()) {
-                            it.forEach { car ->
-                                carsDB.insertCar(car)
-                            }
 
-                        }
+        auth.signInWithEmailAndPassword(email, hashedPassword).addOnCompleteListener { task ->
+
+            if (!task.isSuccessful) {
+                listener.onComplete(task)
+                return@addOnCompleteListener
+            }
+
+            val uid = task.result.user?.uid
+            lifecycleScope.launch {
+                try {
+                    cloudRepository.getPlayer(uid)?.let { playerDB.insertPlayer(it) }
+
+                    cloudRepository.getCars(uid).forEach { car ->
+                        carsDB.insertCar(car)
                     }
+                } catch (e: Exception) {
+                    Log.e("Login", "Failed to sync data", e)
+                } finally {
+                    listener.onComplete(task) // only now go to MainActivity
                 }
             }
         }

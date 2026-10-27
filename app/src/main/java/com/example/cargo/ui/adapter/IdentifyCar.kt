@@ -21,7 +21,6 @@ import java.io.File
 
 class IdentifyCar{
 
-    private lateinit var carDB: CarDBHelper
     //Prompt for IA
     private val prompt = """
         You are a vehicle identification expert. The user will send an image.
@@ -108,7 +107,7 @@ class IdentifyCar{
 
                         val car = Car(
                             id = 0,
-                            make = carData.getString("make"),
+                            brand = carData.getString("make"),
                             model = carData.getString("model"),
                             range_year = carData.optString("range_year","N/A"),
                             color = carData.getString("color"),

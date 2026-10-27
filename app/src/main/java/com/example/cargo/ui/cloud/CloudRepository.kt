@@ -64,6 +64,7 @@ class CloudRepository : AppCompatActivity() {
         }
     }
     // Get all cars found by this user.
+
     suspend fun getCars(uid: String?): List<Car> {
         if (uid == null) return emptyList()
         try {

@@ -2,93 +2,55 @@ package com.example.cargo
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
-
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.commit
-import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.example.cargo.databinding.ActivityMainBinding
-import com.example.cargo.ui.Fragment.DataCarFragment
 import com.example.cargo.ui.activity.CameraActivity
 import com.example.cargo.ui.activity.LoginActivity
-import com.example.cargo.ui.adapter.CarAdapter
-import com.example.cargo.ui.data.AuthRepository
-import com.example.cargo.ui.database.CarDBHelper
+import com.example.cargo.ui.fragment.HomeFragment
+import com.example.cargo.ui.fragment.ProfileFragment
 
-//TODO: Separar a main activity do menu
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private lateinit var auth: AuthRepository
-    private lateinit var carDB: CarDBHelper
-
-    private lateinit var numberCar: TextView
-    private lateinit var photoButton: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        auth = AuthRepository(this)
-        carDB = CarDBHelper(this)
-        numberCar = findViewById(R.id.CarsFound)
-        photoButton = findViewById(R.id.Photo)
 
-        photoButton.setOnClickListener {
-            gotoCamera()
-        }
-    }
-
-
-
-    override fun onStart() {
-        super.onStart()
-        val user = auth.getCurrentUser()
-
-        binding.username.text = user?.username ?: "N/A"
-
-        refreshCars()
-    }
-
-    override fun onDestroy() {
-        carDB.close()
-        super.onDestroy()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        refreshCars()
-    }
-
-
-    private fun refreshCars() {
-        val adapter = CarAdapter { car ->
+        // Only add on first launch; the system restores it after rotation
+        if (savedInstanceState == null) {
             supportFragmentManager.commit {
-                replace(R.id.fragmentContainer, DataCarFragment.newInstance(car.id))
-                addToBackStack(null)
+                replace(R.id.fragmentContainer, HomeFragment.newInstance())
             }
         }
-        findViewById<RecyclerView>(R.id.carsRecycler).apply {
-            layoutManager = GridLayoutManager(this@MainActivity, 2)
-            this.adapter = adapter
+
+        binding.photoButton.setOnClickListener { goToCamera() }
+        binding.profileButton.setOnClickListener { goToProfile() }
+        binding.garageButton.setOnClickListener { gotoHome() }
+    }
+
+    fun gotoHome() {
+        supportFragmentManager.commit {
+            replace(R.id.fragmentContainer, HomeFragment.newInstance())
+            addToBackStack(null)
         }
-
-        val cars = CarDBHelper(this).getAllCars()
-        numberCar.text = cars.size.toString()
-        adapter.submit(cars)
     }
 
-    private fun goToLogin() {
-        startActivity(Intent(this, LoginActivity::class.java))
-        finish()
-    }
-
-    fun gotoCamera() {
+    fun goToCamera() {
         startActivity(Intent(this, CameraActivity::class.java))
     }
 
+    fun goToProfile() {
+        supportFragmentManager.commit {
+            replace(R.id.fragmentContainer, ProfileFragment.newInstance())
+            addToBackStack(null)
+        }
+    }
 
+    fun goToLogin() {
+        startActivity(Intent(this, LoginActivity::class.java))
+        finish()
+    }
 }

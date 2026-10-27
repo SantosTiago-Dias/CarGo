@@ -41,6 +41,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     // Firebase (BoM first, no versions on the libraries)
     implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
+    implementation(libs.androidx.preference)
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.analytics)

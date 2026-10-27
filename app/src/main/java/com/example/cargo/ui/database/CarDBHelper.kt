@@ -45,7 +45,7 @@ class CarDBHelper(context: Context) : DBHelper(context) {
 
     // Maps a Car to the column/value pairs used by insert and update
     private fun Car.toContentValues(): ContentValues = ContentValues().apply {
-        put(COLUMN_MAKE, make)
+        put(COLUMN_BRAND, brand)
         put(COLUMN_MODEL, model)
         put(COLUMN_RANGE_YEAR, range_year ?: "N/A")
         put(COLUMN_COLOR, color ?: "N/A")
@@ -60,7 +60,7 @@ class CarDBHelper(context: Context) : DBHelper(context) {
     // Maps the current cursor row to a Car
     private fun Cursor.toCar(): Car = Car(
         id = getInt(getColumnIndexOrThrow(COLUMN_ID)),
-        make = getString(getColumnIndexOrThrow(COLUMN_MAKE)),
+        brand = getString(getColumnIndexOrThrow(COLUMN_BRAND)),
         model = getString(getColumnIndexOrThrow(COLUMN_MODEL)),
         range_year = getString(getColumnIndexOrThrow(COLUMN_RANGE_YEAR)),
         color = getString(getColumnIndexOrThrow(COLUMN_COLOR)),
