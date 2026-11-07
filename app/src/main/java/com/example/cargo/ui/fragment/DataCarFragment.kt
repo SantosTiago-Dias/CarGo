@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.net.toUri
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import com.example.cargo.R
@@ -39,6 +40,9 @@ class DataCarFragment : Fragment(R.layout.fragment_data_car) {
                 view.findViewById<TextView>(R.id.carModificationsVisible).text = car.modifications_visible
                 view.findViewById<TextView>(R.id.carModificationsStatus).text = car.modification_status
                 view.findViewById<ImageView>(R.id.carImage).setImageURI(Uri.fromFile(File(car.image)))
+                view.findViewById<TextView>(R.id.sightingPlace).text = car.city
+                view.findViewById<TextView>(R.id.sightingTime).text = car.found_date
+                view.findViewById<ImageView>(R.id.sightingImage).setImageURI(car.image.toUri())
                 view.findViewById<View>(R.id.btnBack).setOnClickListener { parentFragmentManager.popBackStack() }
             }
         }

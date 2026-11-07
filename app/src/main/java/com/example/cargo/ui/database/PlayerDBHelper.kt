@@ -27,7 +27,13 @@ class PlayerDBHelper(context: Context) : DBHelper(context) {
         return writableDatabase.insert(TABLE_PLAYERS, null, player.toContentValues())
     }
 
-    //TODO:Implement Funciton to LEVEL UP and XP changes
+    fun updatePlayer(player: Player) {
+        val values = ContentValues().apply {
+            put("progress", player.progress)
+            put("level", player.level)
+        }
+        writableDatabase.update("players", values, "id = ?", arrayOf(player.id.toString()))
+    }
 
 
     // Maps a Car to the column/value pairs used by insert and update
@@ -49,6 +55,8 @@ class PlayerDBHelper(context: Context) : DBHelper(context) {
         level = getInt(getColumnIndexOrThrow(COLUMN_LEVEL))
 
     )
+
+
 
 
 }

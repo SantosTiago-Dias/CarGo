@@ -8,6 +8,7 @@ import com.google.firebase.firestore.firestore
 import kotlinx.coroutines.tasks.await
 import androidx.lifecycle.lifecycleScope
 import com.example.cargo.ui.Model.Car
+import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -29,8 +30,6 @@ class CloudRepository : AppCompatActivity() {
                 }
             }
         }
-
-
     }
 
     suspend fun getPlayer(uid: String?): Player? {
@@ -44,6 +43,13 @@ class CloudRepository : AppCompatActivity() {
         }
     }
 
+    suspend fun updatePlayer(player: Player,uid: String?) {
+        if (uid == null) return
+
+        players.document(uid)
+            .update(mapOf("progress" to player.progress, "level" to player.level))
+            .await()
+    }
     //endregion
 
     //region $Car

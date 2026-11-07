@@ -1,17 +1,12 @@
 package com.example.cargo.ui.activity
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
-import com.example.cargo.R
 import android.content.pm.PackageManager
-import android.content.res.ColorStateList
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Color
-import android.net.Uri
+import android.location.Location
 import android.os.Bundle
 import android.os.Environment
-import android.util.Base64
 import android.util.Log
 import android.widget.ImageButton
 import android.widget.Toast
@@ -25,42 +20,53 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
-import com.android.volley.DefaultRetryPolicy
-import com.android.volley.RequestQueue
-import com.android.volley.Response
-import com.android.volley.toolbox.JsonObjectRequest
-import com.android.volley.toolbox.Volley
 import com.example.cargo.MainActivity
+import com.example.cargo.R
 import com.example.cargo.ui.adapter.IdentifyCar
+import com.example.cargo.ui.adapter.XpUpdater
 import com.example.cargo.ui.cloud.CloudRepository
 import com.example.cargo.ui.database.CarDBHelper
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import org.json.JSONArray
-import org.json.JSONObject
-import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.withContext
+import com.example.cargo.ui.adapter.reverseGeocode
 import java.io.File
-import java.net.URL
 import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 class CameraActivity : AppCompatActivity() {
-    private var carDB = CarDBHelper(this)
-    private var cloudRepository = CloudRepository()
+
+    // lazy: the Activity has no valid Context until onCreate
+    private val carDB by lazy { CarDBHelper(this) }
+    private val cloudRepository = CloudRepository()
+    private val identifyCar = IdentifyCar()
+    private val xpUpdater = XpUpdater()
+
     private lateinit var previewView: PreviewView
     private lateinit var captureButton: ImageButton
     private lateinit var closeButton: ImageButton
+    private lateinit var fusedClient: FusedLocationProviderClient
+
+
+
+
 
     private var imageCapture: ImageCapture? = null
     private var lensFacing = CameraSelector.LENS_FACING_BACK
 
-    private val identifyCar = IdentifyCar()
-
-    //to ask for premissons
+    // Asks for camera + location together. Camera is required, location is optional.
     private val permissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) {
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            if (hasCameraPermission()) {
                 startCamera()
+            } else {
+                Toast.makeText(this, "Camera permission is required", Toast.LENGTH_LONG).show()
+                finish()
             }
         }
 
@@ -68,6 +74,7 @@ class CameraActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_photo)
 
+        fusedClient = LocationServices.getFusedLocationProviderClient(this)
         previewView = findViewById(R.id.previewView)
         captureButton = findViewById(R.id.captureButton)
         closeButton = findViewById(R.id.closeButton)
@@ -79,10 +86,13 @@ class CameraActivity : AppCompatActivity() {
 
         captureButton.setOnClickListener { takePhoto() }
 
-        if (hasCameraPermission()) {
+        val missing = REQUIRED_PERMISSIONS.filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isEmpty()) {
             startCamera()
         } else {
-            permissionLauncher.launch(Manifest.permission.CAMERA)
+            permissionLauncher.launch(missing.toTypedArray())
         }
     }
 
@@ -90,9 +100,27 @@ class CameraActivity : AppCompatActivity() {
         ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
                 PackageManager.PERMISSION_GRANTED
 
-    private fun startCamera() {
+    private fun hasLocationPermission() =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED
 
+    @android.annotation.SuppressLint("MissingPermission") // checked in hasLocationPermission()
+    private fun getLocation(onResult: (Location?) -> Unit) {
+        if (!hasLocationPermission()) {
+            onResult(null)
+            return
+        }
+        fusedClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
+            .addOnCompleteListener { task ->
+                onResult(if (task.isSuccessful) task.result else null)
+            }
+    }
+
+    private fun startCamera() {
         val providerFuture = ProcessCameraProvider.getInstance(this)
+
         providerFuture.addListener({
             val cameraProvider = providerFuture.get()
 
@@ -111,8 +139,8 @@ class CameraActivity : AppCompatActivity() {
             try {
                 cameraProvider.unbindAll()
                 cameraProvider.bindToLifecycle(this, cameraSelector, preview, imageCapture)
-
             } catch (e: Exception) {
+                Log.e(TAG, "Could not start camera", e)
                 Toast.makeText(this, "Could not start camera", Toast.LENGTH_SHORT).show()
             }
         }, ContextCompat.getMainExecutor(this))
@@ -120,13 +148,25 @@ class CameraActivity : AppCompatActivity() {
 
     private fun takePhoto() {
         val capture = imageCapture ?: return
+        captureButton.isEnabled = false
 
-        // Saved in the app's own Pictures folder (no storage permission needed)
+        getLocation { location ->
+            capturePhoto(capture, location)
+        }
+    }
+
+    private fun capturePhoto(capture: ImageCapture, location: Location?) {
         val dir = getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: filesDir
-        val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(System.currentTimeMillis())
+        val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date())
         val photoFile = File(dir, "IMG_$timestamp.jpg")
 
-        val outputOptions = ImageCapture.OutputFileOptions.Builder(photoFile).build()
+        val metadata = ImageCapture.Metadata().apply {
+            this.location = location
+        }
+
+        val outputOptions = ImageCapture.OutputFileOptions.Builder(photoFile)
+            .setMetadata(metadata)
+            .build()
 
         capture.takePicture(
             outputOptions,
@@ -137,27 +177,47 @@ class CameraActivity : AppCompatActivity() {
                     identifyCar.getDataFromCar(
                         photoFile,
                         onSuccess = { car ->
-                            carDB.insertCar(car)
                             lifecycleScope.launch {
-                                cloudRepository.saveCar(
-                                    FirebaseAuth.getInstance().currentUser?.uid,
-                                    car
+                                val place = location?.let { reverseGeocode(this@CameraActivity, it) }
+
+                                val carWithPlace = car.copy(
+                                    city = place?.city,
+                                    state = place?.state,
+                                    country = place?.country,
                                 )
+
+                                if(car.model == "N/A" || car.brand == "N/A")
+                                {
+                                    captureButton.isEnabled = true
+                                    Toast.makeText(this@CameraActivity, "Erro ao reconhecer o carro", Toast.LENGTH_SHORT).show()
+
+                                }
+                                else
+                                {
+                                    //to pass context
+                                    xpUpdater.updateXpOfPlayer(car, this@CameraActivity)
+                                    withContext(Dispatchers.IO) { carDB.insertCar(carWithPlace) }
+                                    try {
+                                        cloudRepository.saveCar(FirebaseAuth.getInstance().currentUser?.uid, carWithPlace)
+                                    } catch (e: Exception) {
+                                        Log.e(TAG, "Cloud save failed", e)
+                                    }
+                                    Toast.makeText(this@CameraActivity, "Carro adicionado com sucesso", Toast.LENGTH_SHORT).show()
+                                    finish()
+                                }
                             }
-                            Toast.makeText(this@CameraActivity, "Carro adicionado com sucesso", Toast.LENGTH_SHORT).show()
-                            finish()
                         },
                         onError = { msg ->
+                            captureButton.isEnabled = true
                             Toast.makeText(this@CameraActivity, msg, Toast.LENGTH_SHORT).show()
                         }
                     )
                 }
 
                 override fun onError(exception: ImageCaptureException) {
+                    captureButton.isEnabled = true
                     Log.e(TAG, "Photo capture failed", exception)
-                    Toast.makeText(
-                        this@CameraActivity, "Capture failed", Toast.LENGTH_SHORT
-                    ).show()
+                    Toast.makeText(this@CameraActivity, "Falha a tirar a fotografia", Toast.LENGTH_SHORT).show()
                 }
             }
         )
@@ -165,5 +225,10 @@ class CameraActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "CameraActivity"
+        private val REQUIRED_PERMISSIONS = arrayOf(
+            Manifest.permission.CAMERA,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        )
     }
 }

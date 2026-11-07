@@ -4,6 +4,10 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import com.example.cargo.ui.Model.Car
+import com.example.cargo.ui.Model.Tier
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class CarDBHelper(context: Context) : DBHelper(context) {
 
@@ -19,9 +23,9 @@ class CarDBHelper(context: Context) : DBHelper(context) {
         return cars
     }
 
-    fun getCarById(carId: Int) : Car? {
+    fun getCarById(carId: Int): Car? {
         readableDatabase.query(
-            TABLE_CARS, null, "$COLUMN_ID = $carId", null, null, null, "$COLUMN_ID DESC"
+            TABLE_CARS, null, "$COLUMN_ID = ?", arrayOf(carId.toString()), null, null, null
         ).use { cursor ->
             return if (cursor.moveToFirst()) cursor.toCar() else null
         }
@@ -29,12 +33,6 @@ class CarDBHelper(context: Context) : DBHelper(context) {
 
     fun insertCar(car: Car): Long {
         return writableDatabase.insert(TABLE_CARS, null, car.toContentValues())
-    }
-
-    fun updateCar(id: Long, car: Car): Int {
-        return writableDatabase.update(
-            TABLE_CARS, car.toContentValues(), "$COLUMN_ID = ?", arrayOf(id.toString())
-        )
     }
 
     fun deleteCar(id: Long): Int {
@@ -55,6 +53,12 @@ class CarDBHelper(context: Context) : DBHelper(context) {
         put(COLUMN_POWER, power ?: 0)
         put(COLUMN_CONFIDANTE, confidante ?: 0f)
         put(COLUMN_IMAGE, image)
+        put(COLUMN_FOUND_DATE, SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date()) )
+        put(COLUMN_TIER, rarity.name)
+        // Location (null values are stored as SQL NULL)
+        put(COLUMN_CITY, city)
+        put(COLUMN_STATE, state)
+        put(COLUMN_COUNTRY, country)
     }
 
     // Maps the current cursor row to a Car
@@ -69,8 +73,12 @@ class CarDBHelper(context: Context) : DBHelper(context) {
         engine = getString(getColumnIndexOrThrow(COLUMN_ENGINE)),
         power = getInt(getColumnIndexOrThrow(COLUMN_POWER)),
         confidante = getFloat(getColumnIndexOrThrow(COLUMN_CONFIDANTE)),
-        image = getString(getColumnIndexOrThrow(COLUMN_IMAGE))
+        image = getString(getColumnIndexOrThrow(COLUMN_IMAGE)),
+        rarity = Tier.valueOf( getString(getColumnIndexOrThrow(COLUMN_TIER))),
+        city = getString(getColumnIndexOrThrow(COLUMN_CITY)),
+        state = getString(getColumnIndexOrThrow(COLUMN_STATE)),
+        country = getString(getColumnIndexOrThrow(COLUMN_COUNTRY)),
+        found_date = getString(getColumnIndexOrThrow(COLUMN_FOUND_DATE)),
     )
-
 
 }

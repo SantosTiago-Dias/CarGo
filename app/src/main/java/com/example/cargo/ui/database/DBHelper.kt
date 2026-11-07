@@ -13,18 +13,20 @@ open class DBHelper(context: Context) :
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+
+    }
+
+    override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        // Only reached if the installed DB is newer than the app (dev/testing).
+        // Dropping is acceptable here, but never in onUpgrade.
         db.execSQL("DROP TABLE IF EXISTS $TABLE_CARS")
         db.execSQL("DROP TABLE IF EXISTS $TABLE_PLAYERS")
         onCreate(db)
     }
 
-    override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        onUpgrade(db, oldVersion, newVersion)
-    }
-
     companion object {
         const val DATABASE_NAME = "cargo.db"
-        const val DATABASE_VERSION = 2
+        const val DATABASE_VERSION = 4
 
         // Cars table
         const val TABLE_CARS = "cars"
@@ -40,6 +42,18 @@ open class DBHelper(context: Context) :
         const val COLUMN_POWER = "power"
         const val COLUMN_CONFIDANTE = "confidante"
         const val COLUMN_IMAGE = "image"
+        const val COLUMN_TIER = "tier"
+
+        // Location columns
+        //TODO: VER SE ISTO È PRECISO
+        const val COLUMN_LATITUDE = "latitude"
+        const val COLUMN_LONGITUDE = "longitude"
+        const val COLUMN_FULL_ADDRESS = "full_address"
+        const val COLUMN_CITY = "city"
+        const val COLUMN_STATE = "state"
+        const val COLUMN_COUNTRY = "country"
+
+        const val COLUMN_FOUND_DATE = "date_found"
 
         private const val SQL_CREATE_CARS = """
     CREATE TABLE $TABLE_CARS (
@@ -53,9 +67,15 @@ open class DBHelper(context: Context) :
         $COLUMN_ENGINE TEXT NOT NULL,
         $COLUMN_POWER INTEGER NOT NULL,
         $COLUMN_CONFIDANTE REAL NOT NULL,
-        $COLUMN_IMAGE TEXT NOT NULL
-    )
-"""
+        $COLUMN_IMAGE TEXT NOT NULL,
+        $COLUMN_TIER TEXT NOT NULL,
+        $COLUMN_CITY TEXT NOT NULL,
+        $COLUMN_STATE TEXT NOT NULL,
+        $COLUMN_COUNTRY TEXT NOT NULL,
+        $COLUMN_FOUND_DATE DATETIME NOT NULL
+        )
+        """
+
         // User table
         const val TABLE_PLAYERS = "players"
         const val COLUMN_EMAIL = "email"

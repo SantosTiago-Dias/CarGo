@@ -19,7 +19,6 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Only add on first launch; the system restores it after rotation
         if (savedInstanceState == null) {
             supportFragmentManager.commit {
                 replace(R.id.fragmentContainer, HomeFragment.newInstance())
@@ -47,10 +46,5 @@ class MainActivity : AppCompatActivity() {
             replace(R.id.fragmentContainer, ProfileFragment.newInstance())
             addToBackStack(null)
         }
-    }
-
-    fun goToLogin() {
-        startActivity(Intent(this, LoginActivity::class.java))
-        finish()
     }
 }

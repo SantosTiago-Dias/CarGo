@@ -8,7 +8,7 @@ data class Player(
     val email : String = "",
     val username : String = "",
     val password: String = "",
-    val progress : Int = 0,
-    val level : Int = 0,
+    var progress : Int = 0,
+    var level : Int = 0,
 
-)
+    )

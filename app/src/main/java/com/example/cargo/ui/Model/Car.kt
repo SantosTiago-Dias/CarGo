@@ -1,5 +1,7 @@
 package com.example.cargo.ui.Model
 
+import java.util.Date
+
 
 //Model Car
 data class Car(
@@ -14,5 +16,25 @@ data class Car(
     val power: Int? = 0,
     val confidante: Float? = 0f,
     val image: String = "",
-    val foundBy: String = ""
+    val foundBy: String = "",
+
+    val rarity: Tier,
+    val city: String? = null,
+    val state: String? = null,
+    val country: String? = null,
+
+    val found_date : String? = null
+
 )
+
+enum class Tier(val xp: Int) {
+    COMMON(10),
+    UNCOMMON(30),
+    RARE(100),
+    EPIC(300),
+    LEGENDARY(1000)
+}
+
+fun getXpOfCar(car: Car): Int {
+    return car.rarity.xp
+}

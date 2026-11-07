@@ -1,5 +1,6 @@
 package com.example.cargo.ui.data
 
+import android.content.ContentValues
 import android.content.Context
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
@@ -32,6 +33,12 @@ class AuthRepository(context: Context) : AppCompatActivity() {
             return null
     }
 
+    suspend fun updatePlayer(player: Player) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        playerDB.updatePlayer(player)
+        cloudRepository.updatePlayer(player,uid)
+    }
+
     fun login(email: String, password: String, listener: OnCompleteListener<AuthResult>) {
         val hashedPassword=PasswordHasher.hash(password,"Bw==")
 
@@ -47,8 +54,13 @@ class AuthRepository(context: Context) : AppCompatActivity() {
                 try {
                     cloudRepository.getPlayer(uid)?.let { playerDB.insertPlayer(it) }
 
+                    val localIds = carsDB.getAllCars().map { it.id }.toSet()
+                    //TODO: FIX BUG
                     cloudRepository.getCars(uid).forEach { car ->
-                        carsDB.insertCar(car)
+                        if (car.id !in localIds)
+                        {
+                            carsDB.insertCar(car)
+                        }
                     }
                 } catch (e: Exception) {
                     Log.e("Login", "Failed to sync data", e)

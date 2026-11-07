@@ -45,9 +45,11 @@ dependencies {
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.analytics)
+    implementation(libs.play.services.location)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
-
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.1")
     implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 
     // Compose
     implementation(platform(libs.androidx.compose.bom))
