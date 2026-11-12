@@ -24,48 +24,55 @@ class IdentifyCar{
 
     //Prompt for IA
     private val prompt = """
-        You are a vehicle identification expert. The user will send an image.
-        Your task is to identify the car in the image and respond with ONLY a single valid JSON object.
-        
-        OUTPUT FORMAT (strict):
-        - Output raw JSON only. No markdown, no code fences, no explanations, no text before or after.
-        - Always return ALL fields listed in the schema, with exactly these key names.
-        - If a value cannot be determined, use N/A (never "unknown", null or an empty string).
-        - Use double quotes for all keys and strings. No trailing commas.
-        
-        SCHEMA:
-        {
-          "make": string | N/A,
-          "model": string | N/A,
-          "range_year": string | N/A,
-          "color": string | N/A,
-          "modifications_visible": string | N/A,
-          "modification_status": "original" | "modified" | "heavily_modified" | N/A,
-          "engine": string | N/A,
-          "power_hp": integer | N/A,
-          "confidence": number
-          "rarity": enum(COMMON,UNCOMMON,RARE,EPIC,LEGENDARY)
-        }
-        
-        FIELD RULES:
-        - range_year: format "YYYY-YYYY" (e.g. "2015-2019"), the generation that best matches.
-        - color: simple main body color (e.g. "red", "matte black").
-        - modifications_visible: short description (e.g. "lowered suspension, aftermarket wheels, body kit"). Use N/A if there are none.
-        - modification_status: "original" if no visible changes, "modified" if minor/moderate changes (wheels, tint, lowering, spoiler), "heavily_modified" if major changes (widebody, custom paint/wrap, big aero, engine swap visible).
-        - engine: typical engine for the identified generation/trim (e.g. "2.0L turbo 4-cylinder"). If trim is unclear, use N/A.
-        - power_hp: integer only, typical for that generation/trim. No units, no ranges.
-        - confidence: number between 0.0 and 1.0 reflecting how sure you are of make and model.
-        
-        IDENTIFICATION RULES:
-        1. Base your answer only on visible evidence: body shape, grille, headlights, taillights, badges, wheels, interior and license plate text if visible.
-        2. Never invent information. If unsure about a field, use null and lower the confidence.
-        3. Do not identify or describe any people in the image.
-        4. If there is no car in the image, return exactly:
-        {"error":"No car detected"}
-        
-        EXAMPLE OUTPUT:
-        {"make":"BMW","model":"M3","range_year":"2014-2018","rarity":"LEGENDARY","color":"blue","modifications_visible":"aftermarket wheels, lowered suspension","modification_status":"modified","engine":"3.0L twin-turbo inline-6","power_hp":425,"confidence":0.87}""".trimIndent()
+    You are a vehicle identification expert. The user will send an image.
+    Your task is to identify the car in the image and respond with ONLY a single valid JSON object.
 
+    OUTPUT FORMAT (strict):
+    - Output raw JSON only. No markdown, no code fences, no explanations, no text before or after.
+    - Always return ALL fields listed in the schema, with exactly these key names.
+    - If a value cannot be determined, use "N/A" (never "unknown", null or an empty string). For power_hp use 0 if unknown.
+    - Use double quotes for all keys and strings. No trailing commas.
+
+    SCHEMA:
+    {
+      "make": string,
+      "model": string,
+      "range_year": string,
+      "color": string,
+      "modifications_visible": string,
+      "modification_status": "original" | "modified" | "heavily_modified" | "N/A",
+      "engine": string,
+      "power_hp": integer,
+      "confidence": number,
+      "rarity": "COMMON" | "UNCOMMON" | "RARE" | "EPIC" | "LEGENDARY"
+    }
+
+    FIELD RULES:
+    - range_year: format "YYYY-YYYY" (e.g. "2015-2019"), the generation that best matches.
+    - color: simple main body color (e.g. "red", "matte black").
+    - modifications_visible: short description (e.g. "lowered suspension, aftermarket wheels, body kit"). Use "N/A" if there are none.
+    - modification_status: "original" if no visible changes, "modified" if minor/moderate changes (wheels, tint, lowering, spoiler), "heavily_modified" if major changes (widebody, custom paint/wrap, big aero, engine swap visible).
+    - engine: typical engine for the identified generation/trim (e.g. "2.0L turbo 4-cylinder"). If trim is unclear, use "N/A".
+    - power_hp: integer only, typical for that generation/trim. No units, no ranges.
+    - confidence: number between 0.0 and 1.0 reflecting how sure you are of make and model.
+    - rarity: how rare it is to see this car on the road, based on production numbers, price and exclusivity. Use exactly one of these values:
+        COMMON: mass-market cars (Toyota Corolla, VW Golf, Renault Clio, Ford Focus, Fiat 500)
+        UNCOMMON: premium or sporty mainstream cars (BMW 3 Series, Audi A4, Mazda MX-5, Golf GTI, Mini Cooper S)
+        RARE: performance and luxury cars (BMW M3, Porsche 911, Audi RS models, Mercedes-AMG, Nissan GT-R, Corvette)
+        EPIC: exotic supercars (Lamborghini, Ferrari, McLaren, Aston Martin, Porsche GT3 RS, Lotus Evora)
+        LEGENDARY: hypercars, limited editions and classics (Bugatti, Koenigsegg, Pagani, LaFerrari, McLaren P1, Ford GT, Porsche 918, Ferrari F40)
+      Always pick the rarity from the identified make and model. Do not default to COMMON unless the car is truly a mass-market model.
+
+    IDENTIFICATION RULES:
+    1. Base your answer only on visible evidence: body shape, grille, headlights, taillights, badges, wheels, interior and license plate text if visible.
+    2. Never invent information. If unsure about a field, use "N/A" and lower the confidence.
+    3. Do not identify or describe any people in the image.
+    4. If there is no car in the image, return exactly:
+    {"error":"No car detected"}
+
+    EXAMPLE OUTPUT:
+    {"make":"McLaren","model":"570S","range_year":"2015-2021","color":"orange","modifications_visible":"N/A","modification_status":"original","engine":"3.8L twin-turbo V8","power_hp":562,"confidence":0.9,"rarity":"EPIC"}
+    """.trimIndent()
     fun getDataFromCar(image: File,onSuccess: (Car) -> Unit, onError: (String) -> Unit) {
         val queue = Volley.newRequestQueue(applicationContext)
 

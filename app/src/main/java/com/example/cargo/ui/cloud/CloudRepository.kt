@@ -69,8 +69,8 @@ class CloudRepository : AppCompatActivity() {
             Log.e("CarRepoCloud", "Error saving car for $uid", e)
         }
     }
-    // Get all cars found by this user.
 
+    // Get all cars found by this user.
     suspend fun getCars(uid: String?): List<Car> {
         if (uid == null) return emptyList()
         try {
@@ -81,4 +81,6 @@ class CloudRepository : AppCompatActivity() {
         }
     }
     //endregion
+
+
 }

@@ -1,10 +1,10 @@
 package com.example.cargo.ui.activity
 
 import android.Manifest
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
+import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.util.Log
@@ -19,6 +19,7 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import com.example.cargo.MainActivity
 import com.example.cargo.R
@@ -34,6 +35,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.example.cargo.ui.adapter.reverseGeocode
+import com.example.cargo.ui.cloud.ServerRepository
+import com.example.cargo.ui.data.AuthRepository
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -46,6 +49,7 @@ class CameraActivity : AppCompatActivity() {
     private val cloudRepository = CloudRepository()
     private val identifyCar = IdentifyCar()
     private val xpUpdater = XpUpdater()
+    private val shareRepo = ServerRepository()
 
     private lateinit var previewView: PreviewView
     private lateinit var captureButton: ImageButton
@@ -179,11 +183,16 @@ class CameraActivity : AppCompatActivity() {
                         onSuccess = { car ->
                             lifecycleScope.launch {
                                 val place = location?.let { reverseGeocode(this@CameraActivity, it) }
+                                if(place == null)
+                                {
+                                    Toast.makeText(this@CameraActivity, "Erro ao aceder a localização", Toast.LENGTH_SHORT).show()
+                                    return@launch
+                                }
 
                                 val carWithPlace = car.copy(
-                                    city = place?.city,
-                                    state = place?.state,
-                                    country = place?.country,
+                                    city = place.city,
+                                    state = place.state,
+                                    country = place.country,
                                 )
 
                                 if(car.model == "N/A" || car.brand == "N/A")
@@ -194,11 +203,13 @@ class CameraActivity : AppCompatActivity() {
                                 }
                                 else
                                 {
-                                    //to pass context
-                                    xpUpdater.updateXpOfPlayer(car, this@CameraActivity)
-                                    withContext(Dispatchers.IO) { carDB.insertCar(carWithPlace) }
                                     try {
+                                        //to pass context
+                                        xpUpdater.updateXpOfPlayer(car, this@CameraActivity)
+                                        withContext(Dispatchers.IO) { carDB.insertCar(carWithPlace) }
                                         cloudRepository.saveCar(FirebaseAuth.getInstance().currentUser?.uid, carWithPlace)
+                                        shareRepo.shareSpot(place.latitude,place.longitude,AuthRepository(this@CameraActivity.baseContext).getCurrentUser(),car)
+
                                     } catch (e: Exception) {
                                         Log.e(TAG, "Cloud save failed", e)
                                     }

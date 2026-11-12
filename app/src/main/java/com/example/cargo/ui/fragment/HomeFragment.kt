@@ -9,6 +9,7 @@ import androidx.fragment.app.commit
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.cargo.R
 import com.example.cargo.databinding.FragmentHomeBinding
+import com.example.cargo.ui.Model.Tier
 import com.example.cargo.ui.adapter.CarAdapter
 import com.example.cargo.ui.data.AuthRepository
 import com.example.cargo.ui.database.CarDBHelper
@@ -58,6 +59,7 @@ class HomeFragment : Fragment() {
     private fun refreshCars() {
         val cars = carDB.getAllCars()
         binding.carsFound.text = cars.size.toString()
+        binding.rareCars.text = cars.count{ it.rarity == Tier.RARE }.toString()
         adapter.submit(cars)
     }
 

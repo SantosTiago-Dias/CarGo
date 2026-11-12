@@ -3,11 +3,12 @@ package com.example.cargo
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import com.example.cargo.databinding.ActivityMainBinding
 import com.example.cargo.ui.activity.CameraActivity
-import com.example.cargo.ui.activity.LoginActivity
 import com.example.cargo.ui.fragment.HomeFragment
+import com.example.cargo.ui.fragment.MapFragment
 import com.example.cargo.ui.fragment.ProfileFragment
 
 class MainActivity : AppCompatActivity() {
@@ -28,22 +29,23 @@ class MainActivity : AppCompatActivity() {
         binding.photoButton.setOnClickListener { goToCamera() }
         binding.profileButton.setOnClickListener { goToProfile() }
         binding.garageButton.setOnClickListener { gotoHome() }
+        binding.mapButton.setOnClickListener { goToMap() }
     }
 
-    fun gotoHome() {
-        supportFragmentManager.commit {
-            replace(R.id.fragmentContainer, HomeFragment.newInstance())
-            addToBackStack(null)
-        }
-    }
+    fun gotoHome() = show(HomeFragment.newInstance())
+
+    fun goToProfile() = show(ProfileFragment.newInstance())
+
+    fun goToMap() = show(MapFragment.newInstance())
 
     fun goToCamera() {
         startActivity(Intent(this, CameraActivity::class.java))
     }
 
-    fun goToProfile() {
+    // Same behaviour as before, without repeating the code for each tab
+    private fun show(fragment: Fragment) {
         supportFragmentManager.commit {
-            replace(R.id.fragmentContainer, ProfileFragment.newInstance())
+            replace(R.id.fragmentContainer, fragment)
             addToBackStack(null)
         }
     }

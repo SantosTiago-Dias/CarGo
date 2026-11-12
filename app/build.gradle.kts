@@ -40,17 +40,19 @@ android {
 dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     // Firebase (BoM first, no versions on the libraries)
-    implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
+    implementation(platform("com.google.firebase:firebase-bom:34.0.0"))
+    implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.preference)
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.analytics)
+    implementation("com.google.firebase:firebase-storage")
     implementation(libs.play.services.location)
+    implementation(libs.play.services.maps)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.1")
     implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
-    implementation("com.google.android.gms:play-services-location:21.3.0")
-
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
     // Compose
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

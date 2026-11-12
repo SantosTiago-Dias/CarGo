@@ -64,5 +64,7 @@ suspend fun reverseGeocode(context: Context, location: Location): PlaceInfo {
         state = address.adminArea,
         country = address.countryName,
         city = address.locality ?: address.subAdminArea ?: address.adminArea,
+        latitude = address.latitude,
+        longitude = address.longitude
     )
 }
