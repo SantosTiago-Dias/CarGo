@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import com.example.cargo.MainActivity
 import com.example.cargo.databinding.FragmentProfileBinding
 import com.example.cargo.ui.activity.LoginActivity
+import com.example.cargo.ui.Model.groupByCar
 import com.example.cargo.ui.adapter.XpUpdater
 import com.example.cargo.ui.data.AuthRepository
 import com.example.cargo.ui.database.CarDBHelper
@@ -43,7 +44,7 @@ class ProfileFragment : Fragment() {
         binding.tvLevelValue.text = user?.level?.toString() ?: "-"
         binding.tvXpProgress.text = "$progress/${perLevel}xp"
         binding.tvXpTotal.text = ((level - 1).coerceAtLeast(0) * perLevel + progress).toString()
-        binding.tvCarsFound.text = CarDBHelper(requireContext()).getAllCars().size.toString()
+        binding.tvCarsFound.text = CarDBHelper(requireContext()).getAllCars().groupByCar().size.toString()
         binding.tvXpToNext.text = "Faltam ${perLevel - progress} XP para o nível ${level + 1}"
 
         binding.xpProgressBar.max = perLevel

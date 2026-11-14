@@ -34,5 +34,19 @@ enum class Tier(val xp: Int) {
     LEGENDARY(1000)
 }
 
+/** Same make + model (ignoring case/spaces) = same car, even if found in different places. */
+val Car.groupKey: String
+    get() = brand.trim().lowercase() + "|" + model.trim().lowercase()
+
+/** One car of the collection with every time it was found. [sightings] is newest first. */
+data class CarGroup(val sightings: List<Car>) {
+    val latest: Car get() = sightings.first()
+    val count: Int get() = sightings.size
+}
+
+/** Groups cars (ordered newest first) by make + model, keeping that order. */
+fun List<Car>.groupByCar(): List<CarGroup> =
+    groupBy { it.groupKey }.values.map { CarGroup(it) }
+
 /** Rarity tier used for the "Raras" counter: RARE or better. */
 fun Tier.isRareOrBetter() = this >= Tier.RARE

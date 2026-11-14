@@ -149,8 +149,18 @@ class IdentifyCar{
                 }
             },
             { error ->
-                Log.e("GroqError", "Type: ${error.javaClass.simpleName}, msg: ${error.message}", error)
-                onError(error.message ?: "Network error")
+                val status = error.networkResponse?.statusCode
+                val body = error.networkResponse?.data?.let { String(it) }
+                Log.e("GroqError", "Type: ${error.javaClass.simpleName}, status: $status, body: $body", error)
+                // Volley's message is usually null, so explain the failure to the user
+                onError(
+                    when (status) {
+                        null -> "Sem ligação à internet"
+                        429 -> "Demasiados pedidos, tenta daqui a pouco"
+                        401, 403 -> "Chave da API inválida"
+                        else -> "Erro ao identificar o carro ($status)"
+                    }
+                )
             }
         ) {
             //TODO VER ISTO DPS
@@ -169,7 +179,9 @@ class IdentifyCar{
     //this is beause the API size limits
     //Helped by AI
     private fun encodeImage(file: File, maxSize: Int = 1024): String {
-        val bitmap = BitmapFactory.decodeFile(file.absolutePath)
+        // loadThumbnail applies the EXIF rotation: camera photos are stored sideways,
+        // and sending them unrotated made the AI misidentify cars
+        val bitmap = loadThumbnail(file.absolutePath, maxSize)
             ?: throw IllegalStateException("Cannot decode ${file.path}")
         val scale = maxSize.toFloat() / maxOf(bitmap.width, bitmap.height)
         val resized = if (scale < 1f) {

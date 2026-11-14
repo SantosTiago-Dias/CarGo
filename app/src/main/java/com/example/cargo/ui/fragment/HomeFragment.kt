@@ -9,6 +9,7 @@ import androidx.fragment.app.commit
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.cargo.R
 import com.example.cargo.databinding.FragmentHomeBinding
+import com.example.cargo.ui.Model.groupByCar
 import com.example.cargo.ui.Model.isRareOrBetter
 import com.example.cargo.ui.adapter.XpUpdater
 import com.example.cargo.ui.adapter.CarAdapter
@@ -64,11 +65,12 @@ class HomeFragment : Fragment() {
     }
 
     private fun refreshCars() {
-        val cars = carDB.getAllCars()
-        binding.carsFound.text = cars.size.toString()
+        // The same car found in several places is one entry of the collection
+        val groups = carDB.getAllCars().groupByCar()
+        binding.carsFound.text = groups.size.toString()
         // EPIC and LEGENDARY are rarer than RARE, so they count too
-        binding.rareCars.text = cars.count { it.rarity.isRareOrBetter() }.toString()
-        adapter.submit(cars)
+        binding.rareCars.text = groups.count { it.latest.rarity.isRareOrBetter() }.toString()
+        adapter.submit(groups)
     }
 
     override fun onDestroyView() {

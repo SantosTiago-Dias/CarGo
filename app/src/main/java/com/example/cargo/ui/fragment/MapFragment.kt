@@ -1,6 +1,7 @@
 package com.example.cargo.ui.fragment
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.location.Location
@@ -25,6 +26,7 @@ import com.example.cargo.ui.Model.Spot
 import com.example.cargo.ui.Model.Tier
 import com.example.cargo.ui.cloud.ServerRepository
 import com.example.cargo.ui.data.AuthRepository
+import com.google.android.gms.location.LocationServices
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.osmdroid.config.Configuration
@@ -37,9 +39,11 @@ import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.infowindow.InfoWindow
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
+import org.osmdroid.views.overlay.mylocation.IMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.core.graphics.toColorInt
+import kotlin.math.cos
 
 class MapFragment : Fragment() {
 
@@ -55,9 +59,12 @@ class MapFragment : Fragment() {
     private val spotMarkers = mutableListOf<Marker>()
 
     private var firstFixDone = false
+
+    /** Last known player position, used before/without a live GPS fix. */
+    private var lastCenter: GeoPoint? = null
     private val locationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) setupPlayerLocation() else refreshSpots()
+            if (granted) setupPlayerLocation() else showLocationRequired()
         }
 
     private val esriStreet = object : OnlineTileSourceBase(
@@ -95,10 +102,14 @@ class MapFragment : Fragment() {
         map.setMultiTouchControls(true)
         map.isHorizontalMapRepetitionEnabled = false
         map.isVerticalMapRepetitionEnabled = false
-        map.setScrollableAreaLimitLatitude(85.0, -85.0, 0)
-        map.minZoomLevel = 3.0
+        // Only the 30 km around the player is ever shown: start at street level and
+        // keep the map hidden until we know where the player is, so world tiles never load.
+        map.minZoomLevel = MIN_ZOOM
         map.maxZoomLevel = 19.0
-        map.controller.setZoom(5.0)
+        map.controller.setZoom(PLAYER_ZOOM)
+        map.visibility = View.INVISIBLE
+        binding.emptyText.text = "A obter localização…"
+        binding.emptyText.visibility = View.VISIBLE
 
         // Tap on empty map closes any open info window
         map.overlays.add(MapEventsOverlay(object : MapEventsReceiver {
@@ -135,12 +146,33 @@ class MapFragment : Fragment() {
                 PackageManager.PERMISSION_GRANTED
     }
 
+    /** Without location there is no 30 km area to show. */
+    private fun showLocationRequired() {
+        if (_binding == null) return
+        binding.mapView.visibility = View.INVISIBLE
+        binding.emptyText.text = "Ativa a localização para ver o mapa"
+        binding.emptyText.visibility = View.VISIBLE
+    }
+
     /** Shows the player on the map and keeps the camera following them. */
+    @SuppressLint("MissingPermission") // only called after the permission check
     private fun setupPlayerLocation() {
         if (locationOverlay != null || _binding == null) return
         val map = binding.mapView
 
-        val overlay = MyLocationNewOverlay(GpsMyLocationProvider(requireContext()), map).apply {
+        // Last known position opens the map right away, before the GPS gets a fresh fix
+        LocationServices.getFusedLocationProviderClient(requireContext()).lastLocation
+            .addOnSuccessListener { last ->
+                if (last != null && !firstFixDone) showAreaAround(GeoPoint(last.latitude, last.longitude))
+            }
+
+        val overlay = object : MyLocationNewOverlay(GpsMyLocationProvider(requireContext()), map) {
+            override fun onLocationChanged(location: Location?, source: IMyLocationProvider?) {
+                super.onLocationChanged(location, source)
+                // The allowed area moves with the player
+                location?.let { loc -> map.post { limitAreaTo(GeoPoint(loc.latitude, loc.longitude)) } }
+            }
+        }.apply {
             enableMyLocation()
             enableFollowLocation()
             isOptionsMenuEnabled = false
@@ -148,14 +180,37 @@ class MapFragment : Fragment() {
                 activity?.runOnUiThread {
                     if (_binding == null) return@runOnUiThread
                     firstFixDone = true
-                    map.controller.setZoom(PLAYER_ZOOM)
-                    myLocation?.let { map.controller.setCenter(it) }
-                    refreshSpots()
+                    myLocation?.let { showAreaAround(it) }
                 }
             }
         }
         locationOverlay = overlay
         map.overlays.add(overlay)
+    }
+
+    /** Centres the map on [center] at street level, reveals it and loads the nearby spots. */
+    private fun showAreaAround(center: GeoPoint) {
+        if (_binding == null) return
+        val map = binding.mapView
+        limitAreaTo(center)
+        map.controller.setZoom(PLAYER_ZOOM)
+        map.controller.setCenter(center)
+        if (map.visibility != View.VISIBLE) {
+            map.visibility = View.VISIBLE
+            binding.emptyText.visibility = View.GONE
+        }
+        refreshSpots()
+    }
+
+    /** Panning is limited to a box of RADIUS_METERS around [center]. */
+    private fun limitAreaTo(center: GeoPoint) {
+        if (_binding == null) return
+        lastCenter = center
+        val dLat = RADIUS_METERS / 111_320.0
+        val dLon = RADIUS_METERS / (111_320.0 * cos(Math.toRadians(center.latitude)).coerceAtLeast(0.01))
+        binding.mapView.setScrollableAreaLimitDouble(
+            BoundingBox(center.latitude + dLat, center.longitude + dLon, center.latitude - dLat, center.longitude - dLon)
+        )
     }
 
     /** Loads spots from the server and shows the ones within RADIUS_METERS of the player. */
@@ -174,19 +229,16 @@ class MapFragment : Fragment() {
 
             if (_binding == null) return@launch
             val map = binding.mapView
-            val player = locationOverlay?.myLocation
+            // No position yet -> nothing to show (the map is still hidden)
+            val player = locationOverlay?.myLocation ?: lastCenter ?: return@launch
 
-            val spots: List<Spot> = if (player != null) {
-                allSpots.mapNotNull { spot ->
-                    val result = FloatArray(1)
-                    Location.distanceBetween(
-                        player.latitude, player.longitude, spot.lat, spot.lng, result
-                    )
-                    if (result[0] <= RADIUS_METERS) spot.copy(distanceMeters = result[0]) else null
-                }.sortedBy { it.distanceMeters }
-            } else {
-                allSpots
-            }
+            val spots: List<Spot> = allSpots.mapNotNull { spot ->
+                val result = FloatArray(1)
+                Location.distanceBetween(
+                    player.latitude, player.longitude, spot.lat, spot.lng, result
+                )
+                if (result[0] <= RADIUS_METERS) spot.copy(distanceMeters = result[0]) else null
+            }.sortedBy { it.distanceMeters }
 
             // Replace the old markers
             map.overlays.removeAll(spotMarkers)
@@ -212,26 +264,13 @@ class MapFragment : Fragment() {
             }
 
             if (spots.isEmpty()) {
-                binding.emptyText.text = when {
-                    loadFailed -> "Could not load spots"
-                    player != null -> "No spots within 30 km"
-                    else -> "No spots yet."
-                }
+                binding.emptyText.text =
+                    if (loadFailed) "Could not load spots" else "No spots within 30 km"
                 binding.emptyText.visibility = View.VISIBLE
             } else {
                 binding.emptyText.visibility = View.GONE
             }
 
-            // Without a GPS position (permission denied), just show all spots
-            if (player == null && !firstFixDone && locationOverlay == null) {
-                if (spots.size == 1) {
-                    map.controller.setZoom(15.0)
-                    map.controller.setCenter(GeoPoint(spots[0].lat, spots[0].lng))
-                } else if (spots.size > 1) {
-                    val points = spots.map { GeoPoint(it.lat, it.lng) }
-                    map.post { map.zoomToBoundingBox(BoundingBox.fromGeoPoints(points), true, 120) }
-                }
-            }
             map.invalidate()
         }
     }
@@ -293,12 +332,16 @@ class MapFragment : Fragment() {
         locationOverlay = null
         spotMarkers.clear()
         firstFixDone = false
+        lastCenter = null
         _binding = null
     }
 
     companion object {
         private const val RADIUS_METERS = 30_000f
-        private const val PLAYER_ZOOM = 17.0
+        private const val PLAYER_ZOOM = 15.0
+
+        // Zoom 11 shows ~60 km across a phone screen, i.e. the whole 30 km radius and no more
+        private const val MIN_ZOOM = 11.0
         private const val REFRESH_MS = 30_000L
 
         fun newInstance() = MapFragment()
