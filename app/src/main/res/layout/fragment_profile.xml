@@ -137,6 +137,7 @@
                         android:id="@+id/tvXpLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:text="XP TOTAL"
                         android:textColor="#8A7FA3"
                         android:textSize="9sp" />
                 </LinearLayout>
@@ -211,7 +212,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:max="500"
+                    android:max="1000"
                     android:progress="0"
                     app:indicatorColor="#B488FF"
                     app:trackColor="#3A2A55"

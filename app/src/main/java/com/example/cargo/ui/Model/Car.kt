@@ -17,7 +17,6 @@ data class Car(
     val confidante: Float? = 0f,
     val image: String = "",
     val foundBy: String = "",
-
     val rarity: Tier,
     val city: String? = null,
     val state: String? = null,
@@ -35,6 +34,5 @@ enum class Tier(val xp: Int) {
     LEGENDARY(1000)
 }
 
-fun getXpOfCar(car: Car): Int {
-    return car.rarity.xp
-}
+/** Rarity tier used for the "Raras" counter: RARE or better. */
+fun Tier.isRareOrBetter() = this >= Tier.RARE

@@ -86,15 +86,14 @@
                 android:layout_height="22dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_map"
-                app:tint="#B488FF" />
+                app:tint="#8A7FA3" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="@string/garagem"
-                android:textColor="#B488FF"
-                android:textStyle="bold" />
+                android:text="@string/mapa"
+                android:textColor="#8A7FA3" />
         </LinearLayout>
 
         <LinearLayout

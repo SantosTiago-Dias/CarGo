@@ -14,7 +14,6 @@ import com.example.cargo.ui.Model.Car
 import com.example.cargo.ui.Model.Tier
 import com.example.cargo.ui.activity.CameraActivity
 import com.example.cargo.ui.database.CarDBHelper
-import okhttp3.internal.platform.PlatformRegistry.applicationContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -73,10 +72,15 @@ class IdentifyCar{
     EXAMPLE OUTPUT:
     {"make":"McLaren","model":"570S","range_year":"2015-2021","color":"orange","modifications_visible":"N/A","modification_status":"original","engine":"3.8L twin-turbo V8","power_hp":562,"confidence":0.9,"rarity":"EPIC"}
     """.trimIndent()
-    fun getDataFromCar(image: File,onSuccess: (Car) -> Unit, onError: (String) -> Unit) {
-        val queue = Volley.newRequestQueue(applicationContext)
+    fun getDataFromCar(context: Context, image: File, onSuccess: (Car) -> Unit, onError: (String) -> Unit) {
+        val queue = Volley.newRequestQueue(context.applicationContext)
 
-        val base64Image = encodeImage(image)
+        val base64Image = try {
+            encodeImage(image)
+        } catch (e: Exception) {
+            onError("Could not read the photo")
+            return
+        }
 
         //Helped by AI
         val textPart = JSONObject()
@@ -112,20 +116,23 @@ class IdentifyCar{
 
 
                     val carData = JSONObject(carJsonText)
-                    Log.e("GroqError", carData.toString())
+                    Log.d("Request AI", carData.toString())
+
+                    // The prompt asks for {"error": "..."} when there is no car in the photo
+                    if (carData.has("error")) throw NoCarException()
 
                     val car = Car(
                         id = 0,
                         brand = carData.getString("make"),
                         model = carData.getString("model"),
                         range_year = carData.optString("range_year","N/A"),
-                        color = carData.getString("color"),
+                        color = carData.optString("color", "N/A"),
                         modifications_visible = carData.optString("modifications_visible", "N/A"),
                         modification_status = carData.optString("modification_status","N/A"),
                         engine = carData.optString("engine","N/A"),
                         power = carData.optInt("power_hp",0),
                         confidante = carData.optDouble("confidence", 0.0).toFloat(),
-                        rarity = Tier.valueOf(carData.optString("rarity")) ,
+                        rarity = Tier.entries.find { it.name == carData.optString("rarity").uppercase() } ?: Tier.COMMON,
                         image = image.path
                     )
 
@@ -134,6 +141,8 @@ class IdentifyCar{
 
 
 
+                } catch (e: NoCarException) {
+                    onError("Nenhum carro detetado")
                 } catch (e: Exception) {
                     Log.e("GroqError", "Parse error: ${e.message}")
                     onError("Parse error: ${e.message}")
@@ -161,6 +170,7 @@ class IdentifyCar{
     //Helped by AI
     private fun encodeImage(file: File, maxSize: Int = 1024): String {
         val bitmap = BitmapFactory.decodeFile(file.absolutePath)
+            ?: throw IllegalStateException("Cannot decode ${file.path}")
         val scale = maxSize.toFloat() / maxOf(bitmap.width, bitmap.height)
         val resized = if (scale < 1f) {
             Bitmap.createScaledBitmap(
@@ -176,3 +186,5 @@ class IdentifyCar{
         return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
     }
 }
+
+private class NoCarException : Exception("No car detected")

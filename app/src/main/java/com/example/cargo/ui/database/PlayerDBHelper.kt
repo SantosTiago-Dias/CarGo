@@ -27,6 +27,21 @@ class PlayerDBHelper(context: Context) : DBHelper(context) {
         return writableDatabase.insert(TABLE_PLAYERS, null, player.toContentValues())
     }
 
+    /** Inserts the player, or refreshes the existing row with the same email. */
+    fun upsertPlayer(player: Player) {
+        val existing = getPlayerByEmail(player.email)
+        if (existing == null) {
+            insertPlayer(player)
+        } else {
+            val values = ContentValues().apply {
+                put(COLUMN_USERNAME, player.username)
+                put(COLUMN_PROGRESS, player.progress)
+                put(COLUMN_LEVEL, player.level)
+            }
+            writableDatabase.update(TABLE_PLAYERS, values, "$COLUMN_ID = ?", arrayOf(existing.id.toString()))
+        }
+    }
+
     fun updatePlayer(player: Player) {
         val values = ContentValues().apply {
             put("progress", player.progress)

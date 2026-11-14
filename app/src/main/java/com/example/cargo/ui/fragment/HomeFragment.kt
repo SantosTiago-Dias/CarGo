@@ -9,7 +9,8 @@ import androidx.fragment.app.commit
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.cargo.R
 import com.example.cargo.databinding.FragmentHomeBinding
-import com.example.cargo.ui.Model.Tier
+import com.example.cargo.ui.Model.isRareOrBetter
+import com.example.cargo.ui.adapter.XpUpdater
 import com.example.cargo.ui.adapter.CarAdapter
 import com.example.cargo.ui.data.AuthRepository
 import com.example.cargo.ui.database.CarDBHelper
@@ -52,14 +53,21 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        binding.username.text = auth.getCurrentUser()?.username ?: "N/A"
+        val player = auth.getCurrentUser()
+        binding.username.text = player?.username ?: "N/A"
+        // Was hardcoded to "5 / 12" in the layout
+        val progress = player?.progress ?: 0
+        binding.progressCount.text = "$progress / ${XpUpdater.XP_PER_LEVEL}"
+        binding.levelProgress.max = XpUpdater.XP_PER_LEVEL
+        binding.levelProgress.progress = progress
         refreshCars()
     }
 
     private fun refreshCars() {
         val cars = carDB.getAllCars()
         binding.carsFound.text = cars.size.toString()
-        binding.rareCars.text = cars.count{ it.rarity == Tier.RARE }.toString()
+        // EPIC and LEGENDARY are rarer than RARE, so they count too
+        binding.rareCars.text = cars.count { it.rarity.isRareOrBetter() }.toString()
         adapter.submit(cars)
     }
 

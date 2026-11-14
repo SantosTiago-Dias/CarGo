@@ -59,6 +59,7 @@
     <string name="logged_in_as">Logged in as: ...</string>
     <string name="welcome_to_cargo">Welcome to CarGo</string>
     <string name="garagem">Garagem</string>
+    <string name="mapa">Mapa</string>
     <string name="carros_encontrados">Carros encontrados</string>
     <string name="raras">Raras</string>
     <string name="recent">Recent ⇅</string>

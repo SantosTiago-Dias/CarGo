@@ -35,6 +35,14 @@ class CarDBHelper(context: Context) : DBHelper(context) {
         return writableDatabase.insert(TABLE_CARS, null, car.toContentValues())
     }
 
+    /** True if a car with this photo is already stored (photos are unique per sighting). */
+    fun existsByImage(image: String): Boolean =
+        readableDatabase.query(
+            TABLE_CARS, arrayOf(COLUMN_ID), "$COLUMN_IMAGE = ?", arrayOf(image), null, null, null
+        ).use { it.moveToFirst() }
+
+    fun deleteAllCars(): Int = writableDatabase.delete(TABLE_CARS, null, null)
+
     fun deleteCar(id: Long): Int {
         return writableDatabase.delete(
             TABLE_CARS, "$COLUMN_ID = ?", arrayOf(id.toString())
@@ -53,12 +61,13 @@ class CarDBHelper(context: Context) : DBHelper(context) {
         put(COLUMN_POWER, power ?: 0)
         put(COLUMN_CONFIDANTE, confidante ?: 0f)
         put(COLUMN_IMAGE, image)
-        put(COLUMN_FOUND_DATE, SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date()) )
+        put(COLUMN_FOUND_DATE, found_date ?: SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date()))
         put(COLUMN_TIER, rarity.name)
         // Location (null values are stored as SQL NULL)
-        put(COLUMN_CITY, city)
-        put(COLUMN_STATE, state)
-        put(COLUMN_COUNTRY, country)
+        // Columns are NOT NULL, so a failed geocode must not make the insert fail
+        put(COLUMN_CITY, city ?: "N/A")
+        put(COLUMN_STATE, state ?: "N/A")
+        put(COLUMN_COUNTRY, country ?: "N/A")
     }
 
     // Maps the current cursor row to a Car

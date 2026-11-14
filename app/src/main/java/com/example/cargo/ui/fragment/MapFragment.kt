@@ -24,6 +24,7 @@ import com.example.cargo.databinding.FragmentMapBinding
 import com.example.cargo.ui.Model.Spot
 import com.example.cargo.ui.Model.Tier
 import com.example.cargo.ui.cloud.ServerRepository
+import com.example.cargo.ui.data.AuthRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.osmdroid.config.Configuration
@@ -37,6 +38,8 @@ import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.infowindow.InfoWindow
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
+import kotlin.time.Duration.Companion.milliseconds
+import androidx.core.graphics.toColorInt
 
 class MapFragment : Fragment() {
 
@@ -52,7 +55,6 @@ class MapFragment : Fragment() {
     private val spotMarkers = mutableListOf<Marker>()
 
     private var firstFixDone = false
-
     private val locationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) setupPlayerLocation() else refreshSpots()
@@ -113,13 +115,13 @@ class MapFragment : Fragment() {
             locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
         }
 
-        // Reload the spots every 30 s while the screen is visible,
-        // so new spots from other players appear around you.
+        // Reload the spots every 30 s
+        //While the activity is open
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 while (true) {
                     refreshSpots()
-                    delay(REFRESH_MS)
+                    delay(REFRESH_MS.milliseconds)
                 }
             }
         }
@@ -159,10 +161,14 @@ class MapFragment : Fragment() {
     /** Loads spots from the server and shows the ones within RADIUS_METERS of the player. */
     private fun refreshSpots() {
         viewLifecycleOwner.lifecycleScope.launch {
+            // The spot's author_name is the player's username (Firebase displayName is never set)
+            val me = context?.let { AuthRepository(it).getCurrentUser()?.username }
+            var loadFailed = false
             val allSpots = try {
-                serverRepository.getAllSpots()
+                serverRepository.getAllSpots(excludeAuthor = me)
             } catch (e: Exception) {
                 Log.e("MapFragment", "Could not load spots", e)
+                loadFailed = true
                 emptyList()
             }
 
@@ -206,8 +212,11 @@ class MapFragment : Fragment() {
             }
 
             if (spots.isEmpty()) {
-                binding.emptyText.text =
-                    if (player != null) "No spots within 30 km" else "No spots yet."
+                binding.emptyText.text = when {
+                    loadFailed -> "Could not load spots"
+                    player != null -> "No spots within 30 km"
+                    else -> "No spots yet."
+                }
                 binding.emptyText.visibility = View.VISIBLE
             } else {
                 binding.emptyText.visibility = View.GONE
@@ -233,11 +242,11 @@ class MapFragment : Fragment() {
             .also { DrawableCompat.setTint(it, colorFor(tier)) }
 
     private fun colorFor(tier: Tier): Int = when (tier) {
-        Tier.COMMON -> Color.parseColor("#2196F3")
-        Tier.UNCOMMON -> Color.parseColor("#4CAF50")
-        Tier.RARE -> Color.parseColor("#1565C0")
-        Tier.EPIC -> Color.parseColor("#9C27B0")
-        Tier.LEGENDARY -> Color.parseColor("#FF9800")
+        Tier.COMMON -> "#2196F3".toColorInt()
+        Tier.UNCOMMON -> "#4CAF50".toColorInt()
+        Tier.RARE -> "#1565C0".toColorInt()
+        Tier.EPIC -> "#9C27B0".toColorInt()
+        Tier.LEGENDARY -> "#FF9800".toColorInt()
     }
 
     /** Popup with the photo, shown when a pin is tapped. */

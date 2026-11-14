@@ -9,7 +9,7 @@ class XpUpdater {
 
     /** Adds the car's XP to the current player, handles level-ups and saves. Returns the new level. */
     suspend fun updateXpOfPlayer(car: Car, context: Context) {
-        val auth = AuthRepository(context)
+        val auth = AuthRepository(context.applicationContext)
         val player = auth.getCurrentUser() ?: return
 
         var progress = player.progress + car.rarity.xp

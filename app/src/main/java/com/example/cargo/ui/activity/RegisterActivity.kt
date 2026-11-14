@@ -40,7 +40,8 @@ class RegisterActivity : AppCompatActivity() {
 
 
         registerBtn.setOnClickListener { attemptRegister() }
-        loginBtn.setOnClickListener { startActivity(Intent(this, LoginActivity::class.java)) }
+        // LoginActivity is already underneath; going back avoids stacking a new copy
+        loginBtn.setOnClickListener { finish() }
     }
 
     private fun attemptRegister() {
@@ -49,14 +50,14 @@ class RegisterActivity : AppCompatActivity() {
         val confirmPassword = confirmPasswordInput.text.toString()
         val username = username.text.toString()
 
-        registerBtn.isEnabled = false
-
-        //If have some error
-        val error = auth.validateInput(username,email, password, confirmPassword)
+        //If have some error, stop here (previously it registered anyway)
+        val error = auth.validateInput(username, email, password, confirmPassword)
         if (error != null) {
             Toast.makeText(this, error, Toast.LENGTH_SHORT).show()
+            return
         }
 
+        registerBtn.isEnabled = false
 
 
         auth.register(
@@ -65,7 +66,10 @@ class RegisterActivity : AppCompatActivity() {
                 registerBtn.isEnabled = true
                 if (task.isSuccessful) {
                     Toast.makeText(this, "Registration successful", Toast.LENGTH_SHORT).show()
-                    startActivity(Intent(this, MainActivity::class.java))
+                    // Clear Login/Register from the back stack
+                    startActivity(Intent(this, MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    })
                     finish()
                 } else {
                     val msg = when (task.exception) {

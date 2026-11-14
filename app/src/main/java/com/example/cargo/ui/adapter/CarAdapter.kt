@@ -5,7 +5,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.core.net.toUri
 import androidx.recyclerview.widget.RecyclerView
 import com.example.cargo.R
 import com.example.cargo.ui.Model.Car
@@ -27,7 +26,7 @@ class CarAdapter(private var cars: List<Car> = emptyList(), private val onCarCli
         val car = cars[position]
         holder.brand.text = car.brand.uppercase()
         holder.model.text = car.model
-        holder.carImage.setImageURI(car.image.toUri())
+        holder.carImage.setImageBitmap(loadThumbnail(car.image, 400))
         holder.itemView.setOnClickListener { onCarClick(car) }
 
     }

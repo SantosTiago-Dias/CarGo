@@ -97,14 +97,17 @@ class ServerRepository {
      * @param radiusMeters     only spots closer than this are returned
      * @param maxAgeMinutes    only spots newer than this are returned
      */
-    suspend fun getAllSpots(): List<Spot> {
+    suspend fun getAllSpots(excludeAuthor: String? = null): List<Spot> {
+        // Own spots are filtered on the client: a server-side "!=" combined with
+        // orderBy(timestamp) needs a composite index and fails with FAILED_PRECONDITION.
         val snapshot = spotsCollection
             .orderBy("timestamp", Query.Direction.DESCENDING)
-            .limit(100)   // each doc can be ~200 KB, so don't load everything
+            .limit(100)
             .get()
             .await()
 
         return snapshot.documents.mapNotNull { doc ->
+            if (excludeAuthor != null && doc.getString("author_name") == excludeAuthor) return@mapNotNull null
             val lat = doc.getDouble("lat") ?: return@mapNotNull null
             val lng = doc.getDouble("lng") ?: return@mapNotNull null
 

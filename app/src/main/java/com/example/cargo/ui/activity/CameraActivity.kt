@@ -1,7 +1,6 @@
 package com.example.cargo.ui.activity
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
 import android.net.Uri
@@ -21,7 +20,6 @@ import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
-import com.example.cargo.MainActivity
 import com.example.cargo.R
 import com.example.cargo.ui.adapter.IdentifyCar
 import com.example.cargo.ui.adapter.XpUpdater
@@ -31,7 +29,9 @@ import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.example.cargo.ui.adapter.reverseGeocode
@@ -83,10 +83,8 @@ class CameraActivity : AppCompatActivity() {
         captureButton = findViewById(R.id.captureButton)
         closeButton = findViewById(R.id.closeButton)
 
-        closeButton.setOnClickListener {
-            startActivity(Intent(this, MainActivity::class.java))
-            finish()
-        }
+        // MainActivity is still underneath; starting a new one stacked duplicates
+        closeButton.setOnClickListener { finish() }
 
         captureButton.setOnClickListener { takePhoto() }
 
@@ -179,12 +177,19 @@ class CameraActivity : AppCompatActivity() {
                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
 
                     identifyCar.getDataFromCar(
+                        this@CameraActivity,
                         photoFile,
                         onSuccess = { car ->
                             lifecycleScope.launch {
+                                if (car.model == "N/A" || car.brand == "N/A") {
+                                    captureButton.isEnabled = true
+                                    Toast.makeText(this@CameraActivity, "Erro ao reconhecer o carro", Toast.LENGTH_SHORT).show()
+                                    return@launch
+                                }
+
                                 val place = location?.let { reverseGeocode(this@CameraActivity, it) }
-                                if(place == null)
-                                {
+                                if (place == null) {
+                                    captureButton.isEnabled = true
                                     Toast.makeText(this@CameraActivity, "Erro ao aceder a localização", Toast.LENGTH_SHORT).show()
                                     return@launch
                                 }
@@ -195,27 +200,34 @@ class CameraActivity : AppCompatActivity() {
                                     country = place.country,
                                 )
 
-                                if(car.model == "N/A" || car.brand == "N/A")
-                                {
+                                // Save locally first: cloud writes can hang while offline
+                                val inserted = withContext(Dispatchers.IO) { carDB.insertCar(carWithPlace) }
+                                if (inserted == -1L) {
                                     captureButton.isEnabled = true
-                                    Toast.makeText(this@CameraActivity, "Erro ao reconhecer o carro", Toast.LENGTH_SHORT).show()
-
+                                    Toast.makeText(this@CameraActivity, "Erro ao guardar o carro", Toast.LENGTH_SHORT).show()
+                                    return@launch
                                 }
-                                else
-                                {
+
+                                // XP + cloud sync outlive this screen (and must not block it when offline)
+                                val appContext = applicationContext
+                                val uid = FirebaseAuth.getInstance().currentUser?.uid
+                                val player = AuthRepository(appContext).getCurrentUser()
+                                backgroundScope.launch {
                                     try {
-                                        //to pass context
-                                        xpUpdater.updateXpOfPlayer(car, this@CameraActivity)
-                                        withContext(Dispatchers.IO) { carDB.insertCar(carWithPlace) }
-                                        cloudRepository.saveCar(FirebaseAuth.getInstance().currentUser?.uid, carWithPlace)
-                                        shareRepo.shareSpot(place.latitude,place.longitude,AuthRepository(this@CameraActivity.baseContext).getCurrentUser(),car)
-
+                                        xpUpdater.updateXpOfPlayer(car, appContext)
                                     } catch (e: Exception) {
-                                        Log.e(TAG, "Cloud save failed", e)
+                                        Log.e(TAG, "XP update failed", e)
                                     }
-                                    Toast.makeText(this@CameraActivity, "Carro adicionado com sucesso", Toast.LENGTH_SHORT).show()
-                                    finish()
+                                    cloudRepository.saveCar(uid, carWithPlace)
+                                    try {
+                                        shareRepo.shareSpot(place.latitude, place.longitude, player, carWithPlace)
+                                    } catch (e: Exception) {
+                                        Log.e(TAG, "Sharing spot failed", e)
+                                    }
                                 }
+
+                                Toast.makeText(this@CameraActivity, "Carro adicionado com sucesso", Toast.LENGTH_SHORT).show()
+                                finish()
                             }
                         },
                         onError = { msg ->
@@ -236,6 +248,7 @@ class CameraActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "CameraActivity"
+        private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
         private val REQUIRED_PERMISSIONS = arrayOf(
             Manifest.permission.CAMERA,
             Manifest.permission.ACCESS_FINE_LOCATION,
