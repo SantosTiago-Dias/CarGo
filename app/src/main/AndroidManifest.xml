@@ -33,6 +33,9 @@
         <activity android:name=".ui.activity.RegisterActivity" />
         <activity android:name=".MainActivity" />
         <activity android:name=".ui.activity.CameraActivity" />
+        <activity
+            android:name=".ui.activity.ReviewCarActivity"
+            android:windowSoftInputMode="adjustResize" />
 
     </application>
 

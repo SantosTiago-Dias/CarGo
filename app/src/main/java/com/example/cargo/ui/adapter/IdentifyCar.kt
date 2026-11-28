@@ -48,8 +48,8 @@ class IdentifyCar{
 
     FIELD RULES:
     - range_year: format "YYYY-YYYY" (e.g. "2015-2019"), the generation that best matches.
-    - color: simple main body color (e.g. "red", "matte black").
-    - modifications_visible: short description (e.g. "lowered suspension, aftermarket wheels, body kit"). Use "N/A" if there are none.
+    - color: simple main body color, written in European Portuguese (e.g. "vermelho", "preto mate").
+    - modifications_visible: short description written in European Portuguese (e.g. "suspensão rebaixada, jantes aftermarket, body kit"). Use "N/A" if there are none.
     - modification_status: "original" if no visible changes, "modified" if minor/moderate changes (wheels, tint, lowering, spoiler), "heavily_modified" if major changes (widebody, custom paint/wrap, big aero, engine swap visible).
     - engine: typical engine for the identified generation/trim (e.g. "2.0L turbo 4-cylinder"). If trim is unclear, use "N/A".
     - power_hp: integer only, typical for that generation/trim. No units, no ranges.
@@ -78,7 +78,7 @@ class IdentifyCar{
         val base64Image = try {
             encodeImage(image)
         } catch (e: Exception) {
-            onError("Could not read the photo")
+            onError("Não foi possível ler a fotografia")
             return
         }
 
@@ -145,7 +145,7 @@ class IdentifyCar{
                     onError("Nenhum carro detetado")
                 } catch (e: Exception) {
                     Log.e("GroqError", "Parse error: ${e.message}")
-                    onError("Parse error: ${e.message}")
+                    onError("A resposta da IA não foi percebida, tenta outra vez")
                 }
             },
             { error ->

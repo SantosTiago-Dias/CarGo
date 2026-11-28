@@ -28,9 +28,9 @@
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@null"
+                android:contentDescription="@string/voltar"
                 android:padding="8dp"
-                android:src="@android:drawable/ic_menu_revert"
+                android:src="@drawable/ic_arrow_back"
                 app:tint="#FFFFFF" />
 
             <LinearLayout
@@ -43,9 +43,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Detalhes do Carro"
+                    android:text="@string/detalhes_do_carro"
                     android:textColor="#FFFFFF"
-                    android:textSize="26sp"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -61,6 +61,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentStart="true"
+                android:layout_toStartOf="@id/rarityCard"
+                android:layout_marginEnd="8dp"
                 android:orientation="vertical">
 
                 <TextView
@@ -69,26 +71,26 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:textColor="#FFFFFF"
-                    android:textSize="34sp"
-                    android:textStyle="bold"
-                    />
+                    android:textSize="28sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/carMakeYear"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="#8A7FA3"
-                    android:textSize="11sp"
-                    />
+                    android:textSize="13sp" />
 
 
             </LinearLayout>
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/rarityCard"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
+                android:layout_alignParentTop="true"
+                android:layout_marginTop="8dp"
                 app:cardBackgroundColor="#2A1D45"
                 app:cardCornerRadius="8dp"
                 app:cardElevation="0dp"
@@ -179,7 +181,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="4dp"
-                            android:text="COLLECTED"
+                            android:text="@string/colecionado"
                             android:textColor="#B488FF"
                             android:textSize="10sp"
                             android:textStyle="bold" />
@@ -198,7 +200,7 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 app:cardBackgroundColor="#1A1228"
@@ -209,17 +211,18 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
                     android:orientation="vertical"
                     android:padding="12dp">
 
                     <TextView
                         android:id="@+id/carPower"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textColor="#FFFFFF"
-                        android:textSize="20sp"
+                        android:textSize="16sp"
+                        android:gravity="center"
                         android:textStyle="bold"
                         tools:text="502" />
 
@@ -227,14 +230,15 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/horsepower"
+                        android:layout_marginTop="2dp"
                         android:textColor="#8A7FA3"
-                        android:textSize="9sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_marginStart="3dp"
                 android:layout_marginEnd="3dp"
                 android:layout_weight="1"
@@ -246,32 +250,34 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
                     android:orientation="vertical"
                     android:padding="12dp">
 
                     <TextView
                         android:id="@+id/carEngine"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textColor="#FFFFFF"
-                        android:textSize="20sp"
+                        android:textSize="16sp"
+                        android:gravity="center"
                         android:textStyle="bold"
                         tools:text="4.0 L" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
                         android:textColor="#8A7FA3"
                         android:text="@string/engine"
-                        android:textSize="9sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 app:cardBackgroundColor="#1A1228"
@@ -282,25 +288,28 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
                     android:orientation="vertical"
                     android:padding="12dp">
 
                     <TextView
                         android:id="@+id/carColor"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textColor="#FFFFFF"
-                        android:textSize="20sp"
+                        android:textSize="16sp"
+                        android:gravity="center"
                         android:textStyle="bold"
                         tools:text="992" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
                         android:text="@string/color"
-                        android:textColor="#8A7FA3"/>
+                        android:textColor="#8A7FA3"
+                        android:textSize="11sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
@@ -313,7 +322,7 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 app:cardBackgroundColor="#1A1228"
@@ -324,33 +333,34 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
                     android:orientation="vertical"
                     android:padding="12dp">
 
                     <TextView
                         android:id="@+id/carModificationsVisible"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textColor="#FFFFFF"
-                        android:textSize="20sp"
+                        android:textSize="16sp"
+                        android:gravity="center"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/modifications"
+                        android:layout_marginTop="2dp"
                         android:textColor="#8A7FA3"
-                        android:textSize="9sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="3dp"
-                android:layout_marginEnd="3dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 app:cardBackgroundColor="#1A1228"
                 app:cardCornerRadius="12dp"
@@ -360,21 +370,28 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
                     android:orientation="vertical"
                     android:padding="12dp">
 
                     <TextView
                         android:id="@+id/carModificationsStatus"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textColor="#FFFFFF"
-                        android:textSize="20sp"
-                        android:textStyle="bold"
-                        />
+                        android:textSize="16sp"
+                        android:gravity="center"
+                        android:textStyle="bold" />
 
-                    </LinearLayout>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/estado"
+                        android:textColor="#8A7FA3"
+                        android:textSize="11sp" />
+                </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
         <!-- Sightings header -->
@@ -386,7 +403,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Your sightings"
+                android:text="@string/os_teus_avistamentos"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -398,7 +415,7 @@
                 android:layout_alignParentEnd="true"
                 android:textColor="#8A7FA3"
                 android:textSize="11sp"
-                tools:text="1 sighting" />
+                tools:text="1 avistamento" />
         </RelativeLayout>
 
         <!-- One item_sighting per time this car was found (filled in DataCarFragment) -->

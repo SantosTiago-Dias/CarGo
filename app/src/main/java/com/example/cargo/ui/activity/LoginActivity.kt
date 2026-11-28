@@ -50,12 +50,12 @@ class LoginActivity : AppCompatActivity() {
 
         if (email.isEmpty())
         {
-            Toast.makeText(this,"Email required",Toast.LENGTH_SHORT).show()
+            Toast.makeText(this,"Indica o email",Toast.LENGTH_SHORT).show()
             return
         }
         if (password.isEmpty())
         {
-            Toast.makeText(this,"password required",Toast.LENGTH_SHORT).show()
+            Toast.makeText(this,"Indica a palavra-passe",Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -63,10 +63,10 @@ class LoginActivity : AppCompatActivity() {
 
         auth.login(email, password) { task ->
             if (task.isSuccessful) {
-                Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Sessão iniciada", Toast.LENGTH_SHORT).show()
                 goToMain()
             } else {
-                Toast.makeText(this, "Login failed", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Email ou palavra-passe incorretos", Toast.LENGTH_SHORT).show()
                 loginBtn.isEnabled = true
             }
         }

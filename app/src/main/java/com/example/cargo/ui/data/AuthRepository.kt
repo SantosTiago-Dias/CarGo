@@ -2,7 +2,11 @@ package com.example.cargo.ui.data
 
 import android.content.Context
 import android.util.Log
+import android.os.Environment
+import com.example.cargo.ui.Model.Car
 import com.example.cargo.ui.Model.Player
+import com.example.cargo.ui.adapter.savePhotoFromBase64
+import java.io.File
 import com.example.cargo.ui.cloud.CloudRepository
 import com.example.cargo.ui.database.CarDBHelper
 import com.example.cargo.ui.database.PlayerDBHelper
@@ -21,6 +25,8 @@ class AuthRepository(context: Context) {
     private val playerDB = PlayerDBHelper(context.applicationContext)
     private val carsDB = CarDBHelper(context.applicationContext)
     private val cloudRepository = CloudRepository()
+    private val photosDir = context.applicationContext.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
+        ?: context.applicationContext.filesDir
 
     //To get current user, if ok return user else return null
     fun getCurrentUser(): Player? {
@@ -56,8 +62,10 @@ class AuthRepository(context: Context) {
 
                     // Cars: the photo path identifies a sighting, so use it to skip duplicates
                     val cloudCars = cloudRepository.getCars(uid)
-                    withContext(Dispatchers.IO) {
-                        cloudCars.forEach { car ->
+                    // Oldest first: the garage orders by insert id, so the newest must be inserted last
+                    cloudCars.sortedBy { it.found_date.orEmpty() }.forEach { cloudCar ->
+                        val car = restorePhoto(cloudCar)
+                        withContext(Dispatchers.IO) {
                             if (!carsDB.existsByImage(car.image)) carsDB.insertCar(car)
                         }
                     }
@@ -70,9 +78,21 @@ class AuthRepository(context: Context) {
         }
     }
 
+    /**
+     * After a reinstall the photo file is gone: rebuild it from the copy stored in the cloud.
+     * The file keeps its original name, so logging in twice doesn't duplicate the sighting.
+     */
+    private suspend fun restorePhoto(car: Car): Car {
+        if (car.image.isNotEmpty() && File(car.image).exists()) return car
+        if (car.photoBase64.isEmpty()) return car // saved before photos were synced
+        val name = File(car.image).name.ifEmpty { "IMG_restored_${car.hashCode()}.jpg" }
+        val file = File(photosDir, name)
+        return if (savePhotoFromBase64(car.photoBase64, file)) car.copy(image = file.path) else car
+    }
+
     fun register(username: String, email: String, password: String, listener: OnCompleteListener<AuthResult>, onError: (String) -> Unit) {
         if (playerDB.getPlayerByEmail(email) != null) {
-            onError("Username or email already in use")
+            onError("Nome de utilizador ou email já em uso")
             return
         }
 
@@ -97,19 +117,19 @@ class AuthRepository(context: Context) {
 
     fun validateInput(username: String, email: String, password: String, confirmPassword: String): String? {
         if (username.isEmpty()) {
-            return "Username required"
+            return "Indica o nome de utilizador"
         }
         if (email.isEmpty()) {
-            return "Email required"
+            return "Indica o email"
         }
         if (password.isEmpty()) {
-            return "Password required"
+            return "Indica a palavra-passe"
         }
         if (confirmPassword.isEmpty()) {
-            return "Confirm password required"
+            return "Confirma a palavra-passe"
         }
         if (password != confirmPassword) {
-            return "Passwords don't match"
+            return "As palavras-passe não coincidem"
         }
         return null
     }

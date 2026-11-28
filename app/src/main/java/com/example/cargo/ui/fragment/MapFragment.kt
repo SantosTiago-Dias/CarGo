@@ -1,5 +1,6 @@
 package com.example.cargo.ui.fragment
 
+import com.example.cargo.ui.Model.label
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
@@ -248,7 +249,7 @@ class MapFragment : Fragment() {
                 val marker = Marker(map).apply {
                     position = GeoPoint(spot.lat, spot.lng)
                     title = spot.car_name
-                    snippet = "${spot.rarity.name} • ${spot.author_name}"
+                    snippet = "${spot.rarity.label} • ${spot.author_name}"
                     icon = tintedIcon(spot.rarity)
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                     infoWindow = SpotInfoWindow(map, spot)
@@ -265,7 +266,7 @@ class MapFragment : Fragment() {
 
             if (spots.isEmpty()) {
                 binding.emptyText.text =
-                    if (loadFailed) "Could not load spots" else "No spots within 30 km"
+                    if (loadFailed) "Não foi possível carregar os avistamentos" else "Sem avistamentos num raio de 30 km"
                 binding.emptyText.visibility = View.VISIBLE
             } else {
                 binding.emptyText.visibility = View.GONE

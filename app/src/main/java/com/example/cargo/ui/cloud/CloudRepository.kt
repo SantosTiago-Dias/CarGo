@@ -3,6 +3,7 @@ package com.example.cargo.ui.cloud
 import android.util.Log
 import com.example.cargo.ui.Model.Car
 import com.example.cargo.ui.Model.Player
+import com.example.cargo.ui.adapter.photoToBase64
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.firestore
@@ -50,7 +51,9 @@ class CloudRepository {
         if (uid == null) return
         try {
             withContext(NonCancellable) {
-                cars.add(car.copy(foundBy = uid)).await()
+                // 640 px / q60 keeps the document around 50 KB (Firestore limit is 1 MB)
+                val photo = try { photoToBase64(car.image, maxSide = 640, quality = 60) } catch (e: Exception) { "" }
+                cars.add(car.copy(foundBy = uid, photoBase64 = photo)).await()
             }
         } catch (e: Exception) {
             Log.e("CarRepoCloud", "Error saving car for $uid", e)

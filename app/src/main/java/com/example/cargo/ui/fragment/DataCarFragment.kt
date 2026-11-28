@@ -1,6 +1,10 @@
 package com.example.cargo.ui.fragment
 
+import com.example.cargo.ui.Model.modificationStatusLabel
+import com.example.cargo.ui.Model.label
 import android.os.Bundle
+import java.text.SimpleDateFormat
+import java.util.Locale
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
@@ -26,6 +30,17 @@ class DataCarFragment : Fragment(R.layout.fragment_data_car) {
         }
     }
 
+    /** "2026-11-28 10:34:32" (stored) -> "28/11/2026 10:34" (shown). */
+    private fun formatDate(stored: String?): String {
+        if (stored.isNullOrBlank()) return ""
+        return try {
+            val date = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).parse(stored) ?: return stored
+            SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.ROOT).format(date)
+        } catch (e: java.text.ParseException) {
+            stored
+        }
+    }
+
     private fun showSightings(view: View, sightings: List<Car>) {
         view.findViewById<TextView>(R.id.sightingCount).text =
             if (sightings.size == 1) "1 avistamento" else "${sightings.size} avistamentos"
@@ -41,7 +56,7 @@ class DataCarFragment : Fragment(R.layout.fragment_data_car) {
                     .filter { !it.isNullOrBlank() && it != "N/A" }
                     .joinToString(", ")
                     .ifEmpty { "Local desconhecido" }
-            row.findViewById<TextView>(R.id.sightingTime).text = sighting.found_date ?: ""
+            row.findViewById<TextView>(R.id.sightingTime).text = formatDate(sighting.found_date)
             // The list is newest first, so the last row is the first time it was found
             row.findViewById<View>(R.id.sightingFirst).visibility =
                 if (index == sightings.lastIndex) View.VISIBLE else View.GONE
@@ -49,13 +64,9 @@ class DataCarFragment : Fragment(R.layout.fragment_data_car) {
         }
     }
 
-    private fun rarityLabel(tier: Tier) = when (tier) {
-        Tier.COMMON -> "Comum"
-        Tier.UNCOMMON -> "Incomum"
-        Tier.RARE -> "Raro"
-        Tier.EPIC -> "Épico"
-        Tier.LEGENDARY -> "Lendário"
-    }
+
+    /** "N/A" (unknown) is shown as a dash instead of English text. */
+    private fun String?.orDash() = if (isNullOrBlank() || this == "N/A") "—" else this
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -75,13 +86,13 @@ class DataCarFragment : Fragment(R.layout.fragment_data_car) {
                 showSightings(view, sightings.ifEmpty { listOf(car) })
 
                 view.findViewById<TextView>(R.id.carModel).text = "${car.brand} ${car.model}"
-                view.findViewById<TextView>(R.id.carMakeYear).text = car.range_year
-                view.findViewById<TextView>(R.id.carPower).text = car.power.toString()
-                view.findViewById<TextView>(R.id.carEngine).text = car.engine
-                view.findViewById<TextView>(R.id.carColor).text = car.color
-                view.findViewById<TextView>(R.id.carModificationsVisible).text = car.modifications_visible
-                view.findViewById<TextView>(R.id.carModificationsStatus).text = car.modification_status
-                view.findViewById<TextView>(R.id.rarityBadge).text = rarityLabel(car.rarity)
+                view.findViewById<TextView>(R.id.carMakeYear).text = car.range_year.orDash()
+                view.findViewById<TextView>(R.id.carPower).text = car.power?.takeIf { it > 0 }?.toString() ?: "—"
+                view.findViewById<TextView>(R.id.carEngine).text = car.engine.orDash()
+                view.findViewById<TextView>(R.id.carColor).text = car.color.orDash()?.replaceFirstChar { it.uppercase() }
+                view.findViewById<TextView>(R.id.carModificationsVisible).text = car.modifications_visible.orDash()
+                view.findViewById<TextView>(R.id.carModificationsStatus).text = modificationStatusLabel(car.modification_status)
+                view.findViewById<TextView>(R.id.rarityBadge).text = car.rarity.label
                 view.findViewById<ImageView>(R.id.carImage).setImageBitmap(loadThumbnail(car.image, 1080))
             }
         }

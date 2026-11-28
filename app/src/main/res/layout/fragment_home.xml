@@ -14,15 +14,15 @@
         android:padding="16dp">
 
         <!-- Header -->
-        <RelativeLayout
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp">
+            android:layout_marginTop="24dp"
+            android:orientation="vertical">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
                 android:text="@string/garagem"
                 android:textColor="#FFFFFF"
                 android:textSize="28sp"
@@ -30,14 +30,13 @@
 
             <TextView
                 android:id="@+id/username"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
-                android:textColor="#FFFFFF"
-                android:textSize="28sp"
-                android:textStyle="bold" />
-        </RelativeLayout>
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#B488FF"
+                android:textSize="14sp" />
+        </LinearLayout>
 
         <!-- Stats card -->
         <com.google.android.material.card.MaterialCardView
@@ -77,7 +76,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/carros_encontrados"
                         android:textColor="#8A7FA3"
-                        android:textSize="9sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -101,7 +100,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/raras"
                         android:textColor="#8A7FA3"
-                        android:textSize="9sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -123,9 +122,9 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="SETS INICIADOS"
+                        android:text="@string/sets_iniciados"
                         android:textColor="#8A7FA3"
-                        android:textSize="9sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -133,7 +132,7 @@
         <!-- Search bar -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:layout_marginTop="12dp"
             app:cardBackgroundColor="#1A1228"
             app:cardCornerRadius="12dp"
@@ -156,12 +155,21 @@
                     android:src="@android:drawable/ic_menu_search"
                     app:tint="#8A7FA3" />
 
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:contentDescription="@null"
-                    android:src="@android:drawable/ic_menu_sort_by_size"
-                    app:tint="#8A7FA3" />
+                <EditText
+                    android:id="@+id/searchInput"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="@string/search_hint"
+                    android:imeOptions="actionSearch"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#8A7FA3"
+                    android:textSize="14sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -174,6 +182,7 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
                 android:orientation="horizontal">
 
                 <LinearLayout
@@ -184,7 +193,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Todos os carros"
+                        android:text="@string/todos_os_carros"
                         android:textColor="#FFFFFF"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -200,19 +209,22 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="20dp"
-                    android:text="Sets"
+                    android:text="@string/sets"
                     android:textColor="#8A7FA3"
                     android:textSize="13sp" />
             </LinearLayout>
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRecent"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:minHeight="40dp"
                 android:text="@string/recent"
-                android:textColor="#8A7FA3"
-                android:textSize="11sp" />
+                android:textColor="#B488FF"
+                android:textSize="13sp" />
         </RelativeLayout>
 
         <!-- Cars grid (filled from the database) -->
@@ -224,6 +236,19 @@
             android:nestedScrollingEnabled="false"
             tools:itemCount="4"
             tools:listitem="@layout/item_car" />
+
+        <TextView
+            android:id="@+id/emptyGarage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:paddingTop="32dp"
+            android:paddingBottom="32dp"
+            android:text="@string/garage_empty"
+            android:textColor="#8A7FA3"
+            android:textSize="14sp"
+            android:visibility="gone" />
 
         <!-- Progress card -->
         <com.google.android.material.card.MaterialCardView
@@ -257,28 +282,30 @@
                     android:layout_weight="1"
                     android:orientation="vertical">
 
-                    <RelativeLayout
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/pontos_para_o_pr_ximo_n_vel"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/progressCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_alignParentEnd="true"
-                            android:text="5 / 12"
+                            android:layout_marginStart="8dp"
                             android:textColor="#8A7FA3"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_toStartOf="@id/progressCount"
-                            android:text="@string/pontos_para_o_pr_ximo_n_vel"
-                            android:textColor="#FFFFFF"
                             android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </RelativeLayout>
+                            tools:text="20 / 1000" />
+                    </LinearLayout>
 
                     <ProgressBar
                         android:id="@+id/levelProgress"
@@ -286,8 +313,6 @@
                         android:layout_width="match_parent"
                         android:layout_height="4dp"
                         android:layout_marginTop="8dp"
-                        android:max="12"
-                        android:progress="5"
                         android:progressBackgroundTint="#3A2A55"
                         android:progressTint="#B488FF" />
                 </LinearLayout>

@@ -17,12 +17,16 @@ data class Car(
     val confidante: Float? = 0f,
     val image: String = "",
     val foundBy: String = "",
-    val rarity: Tier,
+    val rarity: Tier = Tier.COMMON, // default needed: Firestore requires a no-arg constructor
     val city: String? = null,
     val state: String? = null,
     val country: String? = null,
 
-    val found_date : String? = null
+    val found_date : String? = null,
+
+    // Small JPEG (Base64) kept only in the cloud: the file at [image] is deleted when the
+    // app is uninstalled, so this is what lets the photo come back on a new install.
+    val photoBase64: String = ""
 
 )
 
@@ -50,3 +54,20 @@ fun List<Car>.groupByCar(): List<CarGroup> =
 
 /** Rarity tier used for the "Raras" counter: RARE or better. */
 fun Tier.isRareOrBetter() = this >= Tier.RARE
+
+/** Rarity name shown to the user (the enum name is what's stored). */
+val Tier.label: String
+    get() = when (this) {
+        Tier.COMMON -> "Comum"
+        Tier.UNCOMMON -> "Incomum"
+        Tier.RARE -> "Raro"
+        Tier.EPIC -> "Épico"
+        Tier.LEGENDARY -> "Lendário"
+    }
+
+/** Stored modification_status values (same as the AI returns) and their labels. */
+val MODIFICATION_STATUS_VALUES = listOf("original", "modified", "heavily_modified", "N/A")
+val MODIFICATION_STATUS_LABELS = listOf("Original", "Modificado", "Muito modificado", "Desconhecido")
+
+fun modificationStatusLabel(value: String?): String =
+    MODIFICATION_STATUS_LABELS.getOrElse(MODIFICATION_STATUS_VALUES.indexOf(value)) { "Desconhecido" }

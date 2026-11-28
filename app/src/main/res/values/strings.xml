@@ -44,17 +44,17 @@
         vestibulum. Fusce dictum libero quis erat maximus, vitae volutpat diam dignissim.
     </string>
     <string name="cargo">CarGo</string>
-    <string name="username">Username</string>
-    <string name="password">Password</string>
+    <string name="username">Nome de utilizador</string>
+    <string name="password">Palavra-passe</string>
     <string name="forgot_password">Forgot password?</string>
-    <string name="login">Login</string>
-    <string name="don_t_have_an_account">Don\'t have an account?</string>
-    <string name="sign_up">Sign up</string>
+    <string name="login">Entrar</string>
+    <string name="don_t_have_an_account">Ainda não tens conta?</string>
+    <string name="sign_up">Criar conta</string>
     <string name="email">Email</string>
-    <string name="password_min_6_characters">Password (min. 6 characters)</string>
-    <string name="confirm_password">Confirm password</string>
-    <string name="create_account">Create account</string>
-    <string name="already_have_an_account_login">Already have an account? Login</string>
+    <string name="password_min_6_characters">Palavra-passe (mín. 6 caracteres)</string>
+    <string name="confirm_password">Confirmar palavra-passe</string>
+    <string name="create_account">Criar conta</string>
+    <string name="already_have_an_account_login">Já tens conta? Entrar</string>
     <string name="logout">Logout</string>
     <string name="logged_in_as">Logged in as: ...</string>
     <string name="welcome_to_cargo">Welcome to CarGo</string>
@@ -62,19 +62,19 @@
     <string name="mapa">Mapa</string>
     <string name="carros_encontrados">Carros encontrados</string>
     <string name="raras">Raras</string>
-    <string name="recent">Recent ⇅</string>
+    <string name="recent">Recentes ⇅</string>
     <string name="perfil">Perfil</string>
     <string name="foto">Foto</string>
     <string name="pontos_para_o_pr_ximo_n_vel">Pontos para o próximo nível</string>
     <string name="title_activity_photo">PhotoActivity</string>
     <string name="tirar_foto">Tirar Foto</string>
-    <string name="close">Close</string>
+    <string name="close">Fechar</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
-    <string name="horsepower">HORSEPOWER</string>
-    <string name="engine">Engine</string>
-    <string name="color">Color</string>
-    <string name="modifications">Modifications\n</string>
+    <string name="horsepower">CV</string>
+    <string name="engine">MOTOR</string>
+    <string name="color">COR</string>
+    <string name="modifications">MODIFICAÇÕES</string>
     <!-- Preference Titles -->
     <string name="messages_header">Messages</string>
     <string name="sync_header">Sync</string>
@@ -89,6 +89,40 @@
     <string name="attachment_summary_on">Automatically download attachments for incoming emails
     </string>
     <string name="attachment_summary_off">Only download attachments when manually requested</string>
-    <string name="level">Level</string>
-    <string name="log_out">Log out</string>
+    <string name="level">NÍVEL</string>
+    <string name="log_out">Terminar sessão</string>
+
+    <!-- Login / garage / detail / profile -->
+    <string name="login_subtitle">Fotografa carros e completa a tua garagem</string>
+    <string name="a_guardar">A guardar…</string>
+    <string name="sort_rarity">Raridade ⇅</string>
+    <string name="search_hint">Procurar marca ou modelo</string>
+    <string name="garage_empty">Ainda não tens carros.\nToca em Foto para encontrar o primeiro!</string>
+    <string name="garage_no_results">Nenhum carro corresponde à pesquisa</string>
+    <string name="sets_iniciados">SETS INICIADOS</string>
+    <string name="todos_os_carros">Todos os carros</string>
+    <string name="sets">Sets</string>
+    <string name="detalhes_do_carro">Detalhes do carro</string>
+    <string name="colecionado">COLECIONADO</string>
+    <string name="estado">ESTADO</string>
+    <string name="os_teus_avistamentos">Os teus avistamentos</string>
+    <string name="primeiro_avistamento">PRIMEIRO AVISTAMENTO</string>
+    <string name="novo">NOVO</string>
+    <string name="xp_total">XP TOTAL</string>
+    <string name="voltar">Voltar</string>
+
+    <!-- Review car screen -->
+    <string name="rever_carro">Rever carro</string>
+    <string name="confirma_ou_corrige">Confirma ou corrige os dados</string>
+    <string name="hint_marca">Marca *</string>
+    <string name="hint_modelo">Modelo *</string>
+    <string name="hint_ano">Ano (ex.: 2015-2019)</string>
+    <string name="hint_cor">Cor</string>
+    <string name="hint_motor">Motor</string>
+    <string name="hint_potencia">Potência (cv)</string>
+    <string name="hint_estado">Estado</string>
+    <string name="hint_modificacoes">Modificações visíveis</string>
+    <string name="repetir_foto">Repetir foto</string>
+    <string name="guardar_carro">Guardar carro</string>
+    <string name="a_identificar">A identificar o carro…</string>
 </resources>

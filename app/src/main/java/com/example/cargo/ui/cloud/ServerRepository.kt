@@ -8,6 +8,7 @@ import androidx.exifinterface.media.ExifInterface
 import android.util.Base64
 import android.util.Log
 import com.example.cargo.ui.Model.Car
+import com.example.cargo.ui.adapter.photoToBase64
 import com.example.cargo.ui.Model.Player
 import com.example.cargo.ui.Model.Spot
 import com.example.cargo.ui.Model.Tier
@@ -29,44 +30,6 @@ import java.util.Date
 class ServerRepository {
     private val db: FirebaseFirestore = FirebaseFirestore.getInstance()
     private val spotsCollection = db.collection("spots")
-
-    /**
-     * Resizes the photo (max 800 px), fixes its rotation and returns it as Base64 JPEG.
-     * Result is ~100-200 KB, well under Firestore's 1 MB document limit.
-     */
-    private suspend fun photoToBase64(path: String, maxSide: Int = 800, quality: Int = 70): String =
-        withContext(Dispatchers.IO) {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(path, bounds)
-
-            var sample = 1
-            while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
-
-            val bmp = BitmapFactory.decodeFile(
-                path, BitmapFactory.Options().apply { inSampleSize = sample }
-            ) ?: throw IllegalStateException("Cannot read photo at $path")
-
-            val scale = maxSide.toFloat() / maxOf(bmp.width, bmp.height)
-            val degrees = when (
-                ExifInterface(path).getAttributeInt(
-                    ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL
-                )
-            ) {
-                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-                else -> 0f
-            }
-            val matrix = Matrix().apply {
-                if (scale < 1f) postScale(scale, scale)
-                postRotate(degrees)
-            }
-            val result = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, matrix, true)
-
-            val out = ByteArrayOutputStream()
-            result.compress(Bitmap.CompressFormat.JPEG, quality, out)
-            Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
-        }
 
     /**
      * Shares the car photo + its position with everyone connected to the app.

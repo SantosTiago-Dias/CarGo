@@ -65,7 +65,7 @@ class RegisterActivity : AppCompatActivity() {
             listener = { task ->
                 registerBtn.isEnabled = true
                 if (task.isSuccessful) {
-                    Toast.makeText(this, "Registration successful", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Conta criada com sucesso", Toast.LENGTH_SHORT).show()
                     // Clear Login/Register from the back stack
                     startActivity(Intent(this, MainActivity::class.java).apply {
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -73,10 +73,10 @@ class RegisterActivity : AppCompatActivity() {
                     finish()
                 } else {
                     val msg = when (task.exception) {
-                        is FirebaseAuthWeakPasswordException -> "Password must be at least 6 characters"
-                        is FirebaseAuthInvalidCredentialsException -> "Invalid email address"
-                        is FirebaseAuthUserCollisionException -> "Email already registered"
-                        else -> task.exception?.localizedMessage ?: "Registration failed"
+                        is FirebaseAuthWeakPasswordException -> "A palavra-passe precisa de pelo menos 6 caracteres"
+                        is FirebaseAuthInvalidCredentialsException -> "Email inválido"
+                        is FirebaseAuthUserCollisionException -> "Este email já está registado"
+                        else -> task.exception?.localizedMessage ?: "Não foi possível criar a conta"
                     }
                     Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
                 }

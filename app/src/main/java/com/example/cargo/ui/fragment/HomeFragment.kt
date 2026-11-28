@@ -9,7 +9,9 @@ import androidx.fragment.app.commit
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.cargo.R
 import com.example.cargo.databinding.FragmentHomeBinding
+import com.example.cargo.ui.Model.CarGroup
 import com.example.cargo.ui.Model.groupByCar
+import androidx.core.widget.doAfterTextChanged
 import com.example.cargo.ui.Model.isRareOrBetter
 import com.example.cargo.ui.adapter.XpUpdater
 import com.example.cargo.ui.adapter.CarAdapter
@@ -24,6 +26,8 @@ class HomeFragment : Fragment() {
     private lateinit var auth: AuthRepository
     private lateinit var carDB: CarDBHelper
     private lateinit var adapter: CarAdapter
+    private var allGroups: List<CarGroup> = emptyList()
+    private var sortByRarity = false
 
 
 
@@ -50,12 +54,19 @@ class HomeFragment : Fragment() {
             layoutManager = GridLayoutManager(requireContext(), 2)
             adapter = this@HomeFragment.adapter
         }
+
+        binding.searchInput.doAfterTextChanged { showCars() }
+        binding.btnRecent.setOnClickListener {
+            sortByRarity = !sortByRarity
+            binding.btnRecent.setText(if (sortByRarity) R.string.sort_rarity else R.string.recent)
+            showCars()
+        }
     }
 
     override fun onResume() {
         super.onResume()
         val player = auth.getCurrentUser()
-        binding.username.text = player?.username ?: "N/A"
+        binding.username.text = player?.username ?: ""
         // Was hardcoded to "5 / 12" in the layout
         val progress = player?.progress ?: 0
         binding.progressCount.text = "$progress / ${XpUpdater.XP_PER_LEVEL}"
@@ -66,11 +77,24 @@ class HomeFragment : Fragment() {
 
     private fun refreshCars() {
         // The same car found in several places is one entry of the collection
-        val groups = carDB.getAllCars().groupByCar()
-        binding.carsFound.text = groups.size.toString()
+        allGroups = carDB.getAllCars().groupByCar()
+        binding.carsFound.text = allGroups.size.toString()
         // EPIC and LEGENDARY are rarer than RARE, so they count too
-        binding.rareCars.text = groups.count { it.latest.rarity.isRareOrBetter() }.toString()
-        adapter.submit(groups)
+        binding.rareCars.text = allGroups.count { it.latest.rarity.isRareOrBetter() }.toString()
+        showCars()
+    }
+
+    /** Applies the search text and the sort order, and shows a message when the list is empty. */
+    private fun showCars() {
+        val query = binding.searchInput.text.toString().trim()
+        val filtered = allGroups.filter {
+            query.isEmpty() || "${it.latest.brand} ${it.latest.model}".contains(query, ignoreCase = true)
+        }
+        // allGroups is already newest first; rarity sort keeps that order inside each tier
+        val shown = if (sortByRarity) filtered.sortedByDescending { it.latest.rarity } else filtered
+        adapter.submit(shown)
+        binding.emptyGarage.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
+        binding.emptyGarage.setText(if (allGroups.isEmpty()) R.string.garage_empty else R.string.garage_no_results)
     }
 
     override fun onDestroyView() {

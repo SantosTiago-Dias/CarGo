@@ -37,12 +37,13 @@ class ProfileFragment : Fragment() {
 
         binding.tvName.text = user?.username ?: "-"
         binding.tvEmail.text = user?.email ?: "-"
+        binding.tvAvatar.text = user?.username?.firstOrNull()?.uppercase() ?: "?"
         // Levels need XpUpdater.XP_PER_LEVEL (1000) XP; the screen used to say 500
         val perLevel = XpUpdater.XP_PER_LEVEL
         val level = user?.level ?: 1
         val progress = user?.progress ?: 0
         binding.tvLevelValue.text = user?.level?.toString() ?: "-"
-        binding.tvXpProgress.text = "$progress/${perLevel}xp"
+        binding.tvXpProgress.text = "$progress / $perLevel XP"
         binding.tvXpTotal.text = ((level - 1).coerceAtLeast(0) * perLevel + progress).toString()
         binding.tvCarsFound.text = CarDBHelper(requireContext()).getAllCars().groupByCar().size.toString()
         binding.tvXpToNext.text = "Faltam ${perLevel - progress} XP para o nível ${level + 1}"
@@ -52,7 +53,7 @@ class ProfileFragment : Fragment() {
 
         binding.btnLogout.setOnClickListener {
             auth.logout()
-            Toast.makeText(requireContext(), "Logged out", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Sessão terminada", Toast.LENGTH_SHORT).show()
 
             val intent = Intent(requireContext(), LoginActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

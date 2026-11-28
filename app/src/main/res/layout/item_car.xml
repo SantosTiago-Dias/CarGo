@@ -41,7 +41,7 @@
                 android:paddingTop="1dp"
                 android:paddingEnd="5dp"
                 android:paddingBottom="1dp"
-                android:text="NEW"
+                android:text="@string/novo"
                 android:textColor="#FFFFFF"
                 android:textSize="8sp"
                 android:textStyle="bold"
@@ -54,7 +54,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:textColor="#8A7FA3"
-            android:textSize="8sp" />
+            android:textSize="11sp" />
 
         <TextView
             android:id="@+id/carModel"
@@ -74,7 +74,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="#B488FF"
-                android:textSize="9sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -83,7 +83,7 @@
                 android:layout_height="wrap_content"
                 android:layout_alignParentEnd="true"
                 android:textColor="#8A7FA3"
-                android:textSize="9sp" />
+                android:textSize="11sp" />
         </RelativeLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

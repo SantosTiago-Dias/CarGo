@@ -1,5 +1,6 @@
 package com.example.cargo.ui.adapter
 
+import com.example.cargo.ui.Model.label
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -32,7 +33,7 @@ class CarAdapter(private var cars: List<CarGroup> = emptyList(), private val onC
         holder.brand.text = car.brand.uppercase()
         holder.model.text = car.model
         holder.carImage.setImageBitmap(loadThumbnail(car.image, 400))
-        holder.rarity.text = car.rarity.name
+        holder.rarity.text = car.rarity.label.uppercase()
         holder.spots.text = if (group.count == 1) "1 avistamento" else "${group.count} avistamentos"
         holder.itemView.setOnClickListener { onCarClick(car) }
 

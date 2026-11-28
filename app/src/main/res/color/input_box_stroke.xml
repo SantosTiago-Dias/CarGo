@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Outline of text fields: bright when focused, visible (not invisible) otherwise -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="#B488FF" android:state_focused="true" />
+    <item android:color="#B488FF" android:state_hovered="true" />
+    <item android:color="#33FFFFFF" android:state_enabled="false" />
+    <item android:color="#4A3578" />
+</selector>

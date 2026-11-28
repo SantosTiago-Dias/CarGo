@@ -1,8 +1,21 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.CarGo" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!-- The whole app uses the dark purple look, so the theme is always dark:
+         this also keeps status bar icons light (they were dark-on-dark before). -->
+    <style name="Base.Theme.CarGo" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#B488FF</item>
+        <item name="colorOnPrimary">#140D1F</item>
+        <item name="colorPrimaryContainer">#2A1D45</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+        <item name="colorSecondary">#B488FF</item>
+        <item name="colorSurface">#1A1228</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="colorOnSurfaceVariant">#8A7FA3</item>
+        <item name="colorOutline">#4A3578</item>
+        <item name="colorError">#FF6B6B</item>
+        <item name="android:colorBackground">#140D1F</item>
+        <item name="android:windowBackground">@color/cargo_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
     </style>
 
     <style name="Theme.CarGo" parent="Base.Theme.CarGo" />
