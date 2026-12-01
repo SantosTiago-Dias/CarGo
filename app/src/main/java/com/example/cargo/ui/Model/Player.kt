@@ -10,5 +10,4 @@ data class Player(
     val password: String = "",
     var progress : Int = 0,
     var level : Int = 0,
-
-    )
+)

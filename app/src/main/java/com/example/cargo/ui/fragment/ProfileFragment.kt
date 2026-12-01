@@ -38,7 +38,6 @@ class ProfileFragment : Fragment() {
         binding.tvName.text = user?.username ?: "-"
         binding.tvEmail.text = user?.email ?: "-"
         binding.tvAvatar.text = user?.username?.firstOrNull()?.uppercase() ?: "?"
-        // Levels need XpUpdater.XP_PER_LEVEL (1000) XP; the screen used to say 500
         val perLevel = XpUpdater.XP_PER_LEVEL
         val level = user?.level ?: 1
         val progress = user?.progress ?: 0
@@ -65,7 +64,7 @@ class ProfileFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        _binding = null // avoid memory leaks
+        _binding = null
     }
 
     companion object {

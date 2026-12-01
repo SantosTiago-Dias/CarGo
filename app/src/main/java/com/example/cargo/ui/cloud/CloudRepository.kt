@@ -16,6 +16,7 @@ class CloudRepository {
     private val cars = Firebase.firestore.collection("cars")
 
     //region $Player
+    //save player
     suspend fun savePlayer(uid: String?, player: Player) {
         if (uid == null) return
         try {
@@ -25,6 +26,7 @@ class CloudRepository {
         }
     }
 
+    //get data of one player
     suspend fun getPlayer(uid: String?): Player? {
         if (uid == null) return null
 
@@ -32,14 +34,14 @@ class CloudRepository {
             players.document(uid).get().await().toObject(Player::class.java)
         } catch (e: Exception) {
             Log.e("PlayerRepoCloud", "Error fetching player $uid from cloud", e)
-            null //To return null if not find
+            null
         }
     }
 
+    //update player for xp
     suspend fun updatePlayer(player: Player, uid: String?) {
         if (uid == null) return
 
-        // merge instead of update(): update() fails when the document doesn't exist yet
         players.document(uid)
             .set(mapOf("progress" to player.progress, "level" to player.level), SetOptions.merge())
             .await()
@@ -47,6 +49,8 @@ class CloudRepository {
     //endregion
 
     //region $Car
+
+    //save car of User
     suspend fun saveCar(uid: String?, car: Car) {
         if (uid == null) return
         try {

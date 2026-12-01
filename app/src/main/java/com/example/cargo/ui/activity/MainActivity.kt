@@ -50,7 +50,6 @@ class MainActivity : AppCompatActivity() {
         startActivity(Intent(this, CameraActivity::class.java))
     }
 
-    // Same behaviour as before, without repeating the code for each tab
     private fun show(fragment: Fragment) {
         // Tapping the tab you're already on shouldn't stack another copy
         val current = supportFragmentManager.findFragmentById(R.id.fragmentContainer)

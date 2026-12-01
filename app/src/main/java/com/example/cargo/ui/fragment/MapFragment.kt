@@ -109,8 +109,7 @@ class MapFragment : Fragment() {
         map.maxZoomLevel = 19.0
         map.controller.setZoom(PLAYER_ZOOM)
         map.visibility = View.INVISIBLE
-        binding.emptyText.text = "A obter localização…"
-        binding.emptyText.visibility = View.VISIBLE
+        binding.loadingOverlay.visibility = View.VISIBLE
 
         // Tap on empty map closes any open info window
         map.overlays.add(MapEventsOverlay(object : MapEventsReceiver {
@@ -151,6 +150,7 @@ class MapFragment : Fragment() {
     private fun showLocationRequired() {
         if (_binding == null) return
         binding.mapView.visibility = View.INVISIBLE
+        binding.loadingOverlay.visibility = View.GONE
         binding.emptyText.text = "Ativa a localização para ver o mapa"
         binding.emptyText.visibility = View.VISIBLE
     }
@@ -199,8 +199,23 @@ class MapFragment : Fragment() {
         if (map.visibility != View.VISIBLE) {
             map.visibility = View.VISIBLE
             binding.emptyText.visibility = View.GONE
+            hideLoading()
         }
         refreshSpots()
+    }
+
+    /** Fades the loading screen out, leaving a moment for the first tiles to draw. */
+    private fun hideLoading() {
+        val overlay = binding.loadingOverlay
+        if (overlay.visibility != View.VISIBLE) return
+        overlay.animate()
+            .alpha(0f)
+            .setStartDelay(LOADING_FADE_DELAY_MS)
+            .setDuration(LOADING_FADE_MS)
+            .withEndAction {
+                overlay.visibility = View.GONE
+                overlay.alpha = 1f
+            }
     }
 
     /** Panning is limited to a box of RADIUS_METERS around [center]. */
@@ -329,6 +344,7 @@ class MapFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        binding.loadingOverlay.animate().cancel()
         locationOverlay?.disableMyLocation()
         locationOverlay = null
         spotMarkers.clear()
@@ -344,6 +360,8 @@ class MapFragment : Fragment() {
         // Zoom 11 shows ~60 km across a phone screen, i.e. the whole 30 km radius and no more
         private const val MIN_ZOOM = 11.0
         private const val REFRESH_MS = 30_000L
+        private const val LOADING_FADE_DELAY_MS = 400L
+        private const val LOADING_FADE_MS = 300L
 
         fun newInstance() = MapFragment()
     }

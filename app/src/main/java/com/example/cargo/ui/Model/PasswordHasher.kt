@@ -5,14 +5,15 @@ import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 object PasswordHasher {
+
     private const val MEM_COST = 14
     private const val ROUNDS = 8          // scrypt "r"
     private const val PARALLELISM = 1     // Firebase always uses p = 1
     private const val KEY_LENGTH = 32
 
-    private const val SIGNER_KEY_B64 =
-        "KegFxyre/+MjD5T2TZzCtnGR0sTfDqsitYuxkB8t/fXKITiGmPR3t3ThX0nMvUl9WN/6z23+iY+0yG0+Sa4VwA=="
-    private const val SALT_SEPARATOR_B64 = "Bw=="
+    // Read from local.properties (git-ignored) through BuildConfig
+    private const val SIGNER_KEY_B64 = com.example.cargo.BuildConfig.PASSWORD_SIGNER_KEY
+    private const val SALT_SEPARATOR_B64 = com.example.cargo.BuildConfig.PASSWORD_SALT_SEPARATOR
 
     private val signerKey = Base64.decode(SIGNER_KEY_B64, Base64.DEFAULT)
     private val saltSeparator = Base64.decode(SALT_SEPARATOR_B64, Base64.DEFAULT)

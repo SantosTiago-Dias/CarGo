@@ -18,6 +18,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
+import androidx.core.graphics.scale
 
 class IdentifyCar{
 
@@ -135,62 +136,42 @@ class IdentifyCar{
                         rarity = Tier.entries.find { it.name == carData.optString("rarity").uppercase() } ?: Tier.COMMON,
                         image = image.path
                     )
-
                     onSuccess(car)
-
-
-
 
                 } catch (e: NoCarException) {
                     onError("Nenhum carro detetado")
                 } catch (e: Exception) {
                     Log.e("GroqError", "Parse error: ${e.message}")
-                    onError("A resposta da IA não foi percebida, tenta outra vez")
+                    onError("Ocorreu um erro a tentar identificar o carro")
                 }
             },
             { error ->
                 val status = error.networkResponse?.statusCode
                 val body = error.networkResponse?.data?.let { String(it) }
                 Log.e("GroqError", "Type: ${error.javaClass.simpleName}, status: $status, body: $body", error)
-                // Volley's message is usually null, so explain the failure to the user
-                onError(
-                    when (status) {
-                        null -> "Sem ligação à internet"
-                        429 -> "Demasiados pedidos, tenta daqui a pouco"
-                        401, 403 -> "Chave da API inválida"
-                        else -> "Erro ao identificar o carro ($status)"
-                    }
-                )
+                onError("Ocorreu um erro a tentar identificar o carro")
             }
         ) {
-            //TODO VER ISTO DPS
             override fun getHeaders(): MutableMap<String, String> = hashMapOf(
                 "Content-Type" to "application/json",
-                "Authorization" to "Bearer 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"
+                "Authorization" to "Bearer ${com.example.cargo.BuildConfig.GROQ_API_KEY}"
             )
         }
 
         // Vision requests are slow, so increase the timeout
         request.retryPolicy = DefaultRetryPolicy(60_000, 0, 1f)
 
-        queue.add(request) // this was missing
+        queue.add(request)
     }
 
     //this is beause the API size limits
     //Helped by AI
     private fun encodeImage(file: File, maxSize: Int = 1024): String {
-        // loadThumbnail applies the EXIF rotation: camera photos are stored sideways,
-        // and sending them unrotated made the AI misidentify cars
         val bitmap = loadThumbnail(file.absolutePath, maxSize)
             ?: throw IllegalStateException("Cannot decode ${file.path}")
         val scale = maxSize.toFloat() / maxOf(bitmap.width, bitmap.height)
         val resized = if (scale < 1f) {
-            Bitmap.createScaledBitmap(
-                bitmap,
-                (bitmap.width * scale).toInt(),
-                (bitmap.height * scale).toInt(),
-                true
-            )
+            bitmap.scale((bitmap.width * scale).toInt(), (bitmap.height * scale).toInt())
         } else bitmap
 
         val out = ByteArrayOutputStream()

@@ -63,8 +63,6 @@ class CarDBHelper(context: Context) : DBHelper(context) {
         put(COLUMN_IMAGE, image)
         put(COLUMN_FOUND_DATE, found_date ?: SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date()))
         put(COLUMN_TIER, rarity.name)
-        // Location (null values are stored as SQL NULL)
-        // Columns are NOT NULL, so a failed geocode must not make the insert fail
         put(COLUMN_CITY, city ?: "N/A")
         put(COLUMN_STATE, state ?: "N/A")
         put(COLUMN_COUNTRY, country ?: "N/A")

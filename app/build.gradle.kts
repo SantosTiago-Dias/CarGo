@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     id("com.google.gms.google-services")
@@ -18,6 +20,20 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // The Groq key lives in local.properties (git-ignored) so it never goes to GitHub
+        val localProps = Properties().apply {
+            rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+        }
+        val groqKey = localProps.getProperty("GROQ_API_KEY") ?: System.getenv("GROQ_API_KEY") ?: ""
+        buildConfigField("String", "GROQ_API_KEY", "\"$groqKey\"")
+
+        // Password hashing parameters. Without the exact values nobody could log in, so fail the build instead.
+        listOf("PASSWORD_SIGNER_KEY", "PASSWORD_SALT_SEPARATOR", "PASSWORD_SALT").forEach { name ->
+            val value = localProps.getProperty(name) ?: System.getenv(name)
+                ?: throw GradleException("Missing $name in local.properties")
+            buildConfigField("String", name, "\"$value\"")
+        }
     }
 
     buildTypes {
@@ -33,6 +49,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
         compose = true
     }
 }

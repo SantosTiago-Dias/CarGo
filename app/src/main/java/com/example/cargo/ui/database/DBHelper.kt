@@ -17,8 +17,6 @@ open class DBHelper(context: Context) :
     }
 
     override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Only reached if the installed DB is newer than the app (dev/testing).
-        // Dropping is acceptable here, but never in onUpgrade.
         db.execSQL("DROP TABLE IF EXISTS $TABLE_CARS")
         db.execSQL("DROP TABLE IF EXISTS $TABLE_PLAYERS")
         onCreate(db)

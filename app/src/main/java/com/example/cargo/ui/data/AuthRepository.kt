@@ -41,7 +41,7 @@ class AuthRepository(context: Context) {
     }
 
     fun login(email: String, password: String, listener: OnCompleteListener<AuthResult>) {
-        val hashedPassword = PasswordHasher.hash(password, "Bw==")
+        val hashedPassword = PasswordHasher.hash(password, com.example.cargo.BuildConfig.PASSWORD_SALT)
 
         auth.signInWithEmailAndPassword(email, hashedPassword).addOnCompleteListener { task ->
 
@@ -96,7 +96,7 @@ class AuthRepository(context: Context) {
             return
         }
 
-        val passwordEncrypt = PasswordHasher.hash(password, "Bw==")
+        val passwordEncrypt = PasswordHasher.hash(password, com.example.cargo.BuildConfig.PASSWORD_SALT)
 
         auth.createUserWithEmailAndPassword(email, passwordEncrypt)
             .addOnCompleteListener { task ->

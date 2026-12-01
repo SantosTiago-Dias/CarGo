@@ -17,15 +17,11 @@ data class Car(
     val confidante: Float? = 0f,
     val image: String = "",
     val foundBy: String = "",
-    val rarity: Tier = Tier.COMMON, // default needed: Firestore requires a no-arg constructor
+    val rarity: Tier = Tier.COMMON, //default
     val city: String? = null,
     val state: String? = null,
     val country: String? = null,
-
     val found_date : String? = null,
-
-    // Small JPEG (Base64) kept only in the cloud: the file at [image] is deleted when the
-    // app is uninstalled, so this is what lets the photo come back on a new install.
     val photoBase64: String = ""
 
 )
@@ -38,7 +34,7 @@ enum class Tier(val xp: Int) {
     LEGENDARY(1000)
 }
 
-/** Same make + model (ignoring case/spaces) = same car, even if found in different places. */
+/** Same make + model = same car, even if found in different places. */
 val Car.groupKey: String
     get() = brand.trim().lowercase() + "|" + model.trim().lowercase()
 

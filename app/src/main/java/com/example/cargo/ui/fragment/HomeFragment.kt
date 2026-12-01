@@ -84,13 +84,12 @@ class HomeFragment : Fragment() {
         showCars()
     }
 
-    /** Applies the search text and the sort order, and shows a message when the list is empty. */
     private fun showCars() {
         val query = binding.searchInput.text.toString().trim()
         val filtered = allGroups.filter {
             query.isEmpty() || "${it.latest.brand} ${it.latest.model}".contains(query, ignoreCase = true)
         }
-        // allGroups is already newest first; rarity sort keeps that order inside each tier
+
         val shown = if (sortByRarity) filtered.sortedByDescending { it.latest.rarity } else filtered
         adapter.submit(shown)
         binding.emptyGarage.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE

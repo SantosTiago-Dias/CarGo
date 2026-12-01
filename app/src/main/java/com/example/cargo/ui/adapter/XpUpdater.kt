@@ -15,7 +15,6 @@ class XpUpdater {
         var progress = player.progress + car.rarity.xp
         var level = player.level
 
-        // Level up (a big XP gain can skip several levels)
         while (progress >= XP_PER_LEVEL) {
             progress -= XP_PER_LEVEL
             level++

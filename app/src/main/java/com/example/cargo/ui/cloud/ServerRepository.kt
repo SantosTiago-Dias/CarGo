@@ -61,8 +61,6 @@ class ServerRepository {
      * @param maxAgeMinutes    only spots newer than this are returned
      */
     suspend fun getAllSpots(excludeAuthor: String? = null): List<Spot> {
-        // Own spots are filtered on the client: a server-side "!=" combined with
-        // orderBy(timestamp) needs a composite index and fails with FAILED_PRECONDITION.
         val snapshot = spotsCollection
             .orderBy("timestamp", Query.Direction.DESCENDING)
             .limit(100)
@@ -89,7 +87,6 @@ class ServerRepository {
         }
     }
 
-    //TODO: delete spots older than 1 hour automatically
     /** Deletes a spot (protect it with security rules). */
     suspend fun deleteSpot(spotId: String) {
         spotsCollection.document(spotId).delete().await()

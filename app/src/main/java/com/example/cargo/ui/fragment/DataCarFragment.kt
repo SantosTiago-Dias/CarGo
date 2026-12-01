@@ -30,7 +30,6 @@ class DataCarFragment : Fragment(R.layout.fragment_data_car) {
         }
     }
 
-    /** "2026-11-28 10:34:32" (stored) -> "28/11/2026 10:34" (shown). */
     private fun formatDate(stored: String?): String {
         if (stored.isNullOrBlank()) return ""
         return try {

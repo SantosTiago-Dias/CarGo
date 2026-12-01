@@ -49,10 +49,8 @@ class CameraActivity : AppCompatActivity() {
     private val reviewLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
-                // Car saved from the review screen: back to the garage
                 finish()
             } else {
-                // Retake: discard the photo and let the user try again
                 pendingPhoto?.delete()
                 pendingPhoto = null
                 setBusy(false)
@@ -62,7 +60,7 @@ class CameraActivity : AppCompatActivity() {
     private var imageCapture: ImageCapture? = null
     private var lensFacing = CameraSelector.LENS_FACING_BACK
 
-    // Asks for camera + location together. Camera is required, location is optional.
+    // Asks for premissions of camera and localization.
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
             if (hasCameraPermission()) {
@@ -120,7 +118,7 @@ class CameraActivity : AppCompatActivity() {
                 ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) ==
                 PackageManager.PERMISSION_GRANTED
 
-    @android.annotation.SuppressLint("MissingPermission") // checked in hasLocationPermission()
+    @android.annotation.SuppressLint("MissingPermission")
     private fun getLocation(onResult: (Location?) -> Unit) {
         if (!hasLocationPermission()) {
             onResult(null)
@@ -162,7 +160,6 @@ class CameraActivity : AppCompatActivity() {
 
     private fun takePhoto() {
         val capture = imageCapture ?: return
-        // Feedback right away: getting a GPS fix + saving the photo can take several seconds
         setBusy(true)
 
         getLocation { location ->

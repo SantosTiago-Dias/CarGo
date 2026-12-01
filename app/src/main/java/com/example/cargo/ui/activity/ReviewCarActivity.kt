@@ -143,13 +143,11 @@ class ReviewCarActivity : AppCompatActivity() {
             power = powerInput.value().toIntOrNull() ?: 0,
             modifications_visible = modificationsInput.value().ifEmpty { "N/A" },
             modification_status = statusValues.getOrElse(statusIndex) { "N/A" },
-            // Set here (not only in the DB insert) so the cloud copy keeps the real sighting time
             found_date = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date()),
         )
 
         setSaving(true)
         lifecycleScope.launch {
-            // Save locally first: cloud writes can hang while offline
             val inserted = withContext(Dispatchers.IO) { carDB.insertCar(edited) }
             if (inserted == -1L) {
                 setSaving(false)
@@ -157,25 +155,15 @@ class ReviewCarActivity : AppCompatActivity() {
                 return@launch
             }
 
-            // XP + cloud sync outlive this screen (and must not block it when offline)
             val appContext = applicationContext
             val uid = FirebaseAuth.getInstance().currentUser?.uid
             val player = AuthRepository(appContext).getCurrentUser()
             val lat = latitude
             val lng = longitude
             backgroundScope.launch {
-                try {
-                    XpUpdater().updateXpOfPlayer(edited, appContext)
-                } catch (e: Exception) {
-                    Log.e(TAG, "XP update failed", e)
-                }
+                XpUpdater().updateXpOfPlayer(edited, appContext)
                 CloudRepository().saveCar(uid, edited)
-                // No logged-in player = nobody to credit; don't publish an anonymous spot
-                if (player != null) try {
-                    ServerRepository().shareSpot(lat, lng, player, edited)
-                } catch (e: Exception) {
-                    Log.e(TAG, "Sharing spot failed", e)
-                }
+                ServerRepository().shareSpot(lat, lng, player, edited)
             }
 
             Toast.makeText(this@ReviewCarActivity, "Carro adicionado com sucesso", Toast.LENGTH_SHORT).show()
@@ -195,7 +183,6 @@ class ReviewCarActivity : AppCompatActivity() {
         setResult(RESULT_CANCELED)
         finish()
     }
-
 
     companion object {
         private const val TAG = "ReviewCarActivity"

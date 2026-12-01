@@ -125,4 +125,5 @@
     <string name="repetir_foto">Repetir foto</string>
     <string name="guardar_carro">Guardar carro</string>
     <string name="a_identificar">A identificar o carro…</string>
+    <string name="a_carregar_mapa">A obter a tua localização…</string>
 </resources>

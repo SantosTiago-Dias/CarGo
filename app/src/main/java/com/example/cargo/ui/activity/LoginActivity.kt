@@ -21,9 +21,6 @@ class LoginActivity : AppCompatActivity() {
 
     private lateinit var auth: AuthRepository
 
-
-
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState);
         auth = AuthRepository(this)
