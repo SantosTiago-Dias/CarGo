@@ -24,7 +24,6 @@ The app's interface is in Portuguese.
 | **Camera** | CameraX |
 | **Location** | Google Play Services (Fused Location) |
 | **Async** | Kotlin Coroutines |
-| **Tests** | JUnit (unit) and AndroidX Test / Espresso (instrumented) |
 
 ---
 
@@ -66,22 +65,19 @@ Projeto/
 │   ├── build.gradle.kts           # app module: dependencies, BuildConfig secrets
 │   ├── google-services.json       # Firebase project configuration
 │   └── src/
-│       ├── main/
-│       │   ├── AndroidManifest.xml
-│       │   ├── java/com/example/cargo/ui/
-│       │   │   ├── activity/      # Login, Register, Main (bottom bar), Camera, ReviewCar
-│       │   │   ├── fragment/      # Home (garage), DataCar (details), Map, Profile
-│       │   │   ├── adapter/       # IdentifyCar (Groq), CarAdapter, XpUpdater, PlaceResolver, ImageLoader
-│       │   │   ├── cloud/         # CloudRepository (players/cars), ServerRepository (map spots)
-│       │   │   ├── data/          # AuthRepository (login, register, restore from cloud)
-│       │   │   ├── database/      # SQLite helpers (DBHelper, CarDBHelper, PlayerDBHelper)
-│       │   │   └── Model/         # Car, Player, Spot, Tier, PasswordHasher
-│       │   └── res/               # layouts, drawables, icons, strings (Portuguese)
-│       ├── test/                  # unit tests
-│       └── androidTest/           # instrumented tests (run on an emulator/phone)
-├── scripts/
-│   └── reinstall_restore_test.sh  # end-to-end test: uninstall, reinstall, check cloud restore
+│       └── main/
+│           ├── AndroidManifest.xml
+│           ├── java/com/example/cargo/ui/
+│           │   ├── activity/      # Login, Register, Main (bottom bar), Camera, ReviewCar
+│           │   ├── fragment/      # Home (garage), DataCar (details), Map, Profile
+│           │   ├── adapter/       # IdentifyCar (Groq), CarAdapter, XpUpdater, PlaceResolver, ImageLoader
+│           │   ├── cloud/         # CloudRepository (players/cars), ServerRepository (map spots)
+│           │   ├── data/          # AuthRepository (login, register, restore from cloud)
+│           │   ├── database/      # SQLite helpers (DBHelper, CarDBHelper, PlayerDBHelper)
+│           │   └── Model/         # Car, Player, Spot, Tier, PasswordHasher
+│           └── res/               # layouts, drawables, icons, strings (Portuguese)
 ├── gradle/libs.versions.toml      # library versions
+├── gradle.properties              # Gradle settings + shared password hashing parameters
 └── local.properties               # YOUR secrets and SDK path (not in git, see below)
 ```
 
@@ -174,27 +170,6 @@ Or from the command line:
 - **Camera**: in the emulator settings set the back camera to *Webcam* or *VirtualScene*, or point it at
   a picture of a car on your screen.
 - The app asks for **camera** and **location** permissions the first time; accept both.
-
----
-
-## Tests
-
-```bash
-./gradlew test                    # unit tests (no device needed)
-./gradlew connectedAndroidTest    # instrumented tests (needs an emulator/phone)
-```
-
-The instrumented tests (`AppFlowTest`, `CloudRestoreTest`) use a real account and the real Groq API.
-The Groq free tier allows only a few photos per minute, so these tests wait between requests.
-
-End-to-end reinstall test (Git Bash, from the project root, with a **test** account):
-
-```bash
-scripts/reinstall_restore_test.sh <email> <password>
-```
-
-It saves a car, uninstalls the app, installs it again, logs in and checks that the level, XP, cars and
-photos are restored from the cloud.
 
 ---
 
