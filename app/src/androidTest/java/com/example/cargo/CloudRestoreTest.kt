@@ -24,12 +24,14 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * Reinstall test, driven by scripts/reinstall_restore_test.sh:
+ * Reinstall test, run by hand in three steps:
  *  1. [seed_saveCarWithPhoto]  log in and save a car (its photo goes to the cloud)
- *  2. the script uninstalls the app (local DB + photos are deleted) and installs it again
+ *  2. uninstall the app (local DB + photos are deleted) and install it again
  *  3. [loginAfterReinstall_restoresPlayerAndCars]  log in again: level/XP, cars and photos must come back
  *
- * Both need: -e email <email> -e password <password>
+ * Both need: -e email <email> -e password <password>, e.g.
+ *  adb shell am instrument -w -e class com.example.cargo.CloudRestoreTest#seed_saveCarWithPhoto \
+ *      -e email <email> -e password <password> com.example.cargo.test/androidx.test.runner.AndroidJUnitRunner
  */
 @RunWith(AndroidJUnit4::class)
 class CloudRestoreTest {
