@@ -134,16 +134,12 @@ sdk.dir=C\:\\Users\\<you>\\AppData\\Local\\Android\\Sdk
 
 # Groq API key: create one for free at https://console.groq.com/keys
 GROQ_API_KEY=gsk_...
-
-# Password hashing parameters: ask the project owner for these values.
-# They must be exactly the same for everyone, or existing accounts cannot log in.
-PASSWORD_SIGNER_KEY=...
-PASSWORD_SALT_SEPARATOR=...
-PASSWORD_SALT=...
 ```
 
 - Without `GROQ_API_KEY` the app builds, but car identification will fail.
-- Without the three `PASSWORD_*` values the build stops with `Missing ... in local.properties`.
+- The password hashing parameters (`PASSWORD_SIGNER_KEY`, `PASSWORD_SALT_SEPARATOR`, `PASSWORD_SALT`)
+  are already in `gradle.properties`, so you don't need to set them. Don't change them, or existing
+  accounts can no longer log in.
 
 The values can also come from environment variables with the same names.
 
@@ -204,9 +200,10 @@ photos are restored from the cloud.
 
 ## Security notes
 
-- The Groq key and the password-hashing parameters are read from `local.properties` at build time
-  (`BuildConfig`) so they are not in the source code on GitHub.
-- They still end up inside the APK. To hide them completely, the Groq calls would need to go through
+- The Groq key is read from `local.properties` at build time (`BuildConfig`) so it is not on GitHub.
+- The password-hashing parameters are in `gradle.properties` so anyone can build the project. On their
+  own they don't reveal any password.
+- The Groq key still ends up inside the APK. To hide them completely, the Groq calls would need to go through
   a server of our own.
 - Passwords are hashed in the app (scrypt, `PasswordHasher.kt`) before they are sent to Firebase, so the
   plain-text password is never stored.

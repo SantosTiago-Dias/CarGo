@@ -28,10 +28,12 @@ android {
         val groqKey = localProps.getProperty("GROQ_API_KEY") ?: System.getenv("GROQ_API_KEY") ?: ""
         buildConfigField("String", "GROQ_API_KEY", "\"$groqKey\"")
 
-        // Password hashing parameters. Without the exact values nobody could log in, so fail the build instead.
+        // Password hashing parameters: local.properties, then env, then the shared values in gradle.properties.
+        // Without the exact values nobody could log in, so fail the build instead.
         listOf("PASSWORD_SIGNER_KEY", "PASSWORD_SALT_SEPARATOR", "PASSWORD_SALT").forEach { name ->
             val value = localProps.getProperty(name) ?: System.getenv(name)
-                ?: throw GradleException("Missing $name in local.properties")
+                ?: providers.gradleProperty(name).orNull
+                ?: throw GradleException("Missing $name in gradle.properties or local.properties")
             buildConfigField("String", name, "\"$value\"")
         }
     }
