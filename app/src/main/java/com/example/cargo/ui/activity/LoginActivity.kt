@@ -64,7 +64,11 @@ class LoginActivity : AppCompatActivity() {
 
         loginBtn.isEnabled = false
 
-        auth.login(email, password) { task ->
+        val onSyncError = { message: String ->
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            loginBtn.isEnabled = true
+        }
+        auth.login(email, password, onSyncError) { task ->
             if (task.isSuccessful) {
                 Toast.makeText(this, "Sessão iniciada", Toast.LENGTH_SHORT).show()
                 goToMain()

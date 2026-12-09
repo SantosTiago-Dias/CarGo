@@ -31,7 +31,7 @@ class DataCarFragment : Fragment(R.layout.fragment_data_car) {
     }
 
     private fun formatDate(stored: String?): String {
-        if (stored.isNullOrBlank()) return ""
+        if (stored.isNullOrBlank()) return getString(R.string.data_desconhecida)
         return try {
             val date = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).parse(stored) ?: return stored
             SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.ROOT).format(date)

@@ -45,10 +45,11 @@ class RegisterActivity : AppCompatActivity() {
     }
 
     private fun attemptRegister() {
-        val email = emailInput.text.toString()
+        // Trimmed like in LoginActivity: keyboards often add a space after autocompleting
+        val email = emailInput.text.toString().trim()
         val password = passwordInput.text.toString()
         val confirmPassword = confirmPasswordInput.text.toString()
-        val username = username.text.toString()
+        val username = username.text.toString().trim()
 
         //If have some error, stop here (previously it registered anyway)
         val error = auth.validateInput(username, email, password, confirmPassword)

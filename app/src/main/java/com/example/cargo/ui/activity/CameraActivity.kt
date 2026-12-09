@@ -162,12 +162,19 @@ class CameraActivity : AppCompatActivity() {
         val capture = imageCapture ?: return
         setBusy(true)
 
+        // The location is checked first: without it the sighting can't be saved, so
+        // there's no point spending one of the (rate-limited) AI calls on the photo
         getLocation { location ->
+            if (location == null) {
+                setBusy(false)
+                Toast.makeText(this, "Erro ao aceder a localização", Toast.LENGTH_SHORT).show()
+                return@getLocation
+            }
             capturePhoto(capture, location)
         }
     }
 
-    private fun capturePhoto(capture: ImageCapture, location: Location?) {
+    private fun capturePhoto(capture: ImageCapture, location: Location) {
         val dir = getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: filesDir
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date())
         val photoFile = File(dir, "IMG_$timestamp.jpg")
@@ -190,13 +197,7 @@ class CameraActivity : AppCompatActivity() {
                         photoFile,
                         onSuccess = { car ->
                             lifecycleScope.launch {
-                                val place = location?.let { reverseGeocode(this@CameraActivity, it) }
-                                if (place == null) {
-                                    photoFile.delete()
-                                    setBusy(false)
-                                    Toast.makeText(this@CameraActivity, "Erro ao aceder a localização", Toast.LENGTH_SHORT).show()
-                                    return@launch
-                                }
+                                val place = reverseGeocode(this@CameraActivity, location)
 
                                 val carWithPlace = car.copy(
                                     city = place.city,

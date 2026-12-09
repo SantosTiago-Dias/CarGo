@@ -42,6 +42,8 @@ val Car.groupKey: String
 data class CarGroup(val sightings: List<Car>) {
     val latest: Car get() = sightings.first()
     val count: Int get() = sightings.size
+    /** A set is a car found 2 or more times. */
+    val isSet: Boolean get() = count >= 2
 }
 
 /** Groups cars (ordered newest first) by make + model, keeping that order. */

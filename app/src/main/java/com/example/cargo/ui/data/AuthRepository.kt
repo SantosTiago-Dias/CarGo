@@ -40,7 +40,17 @@ class AuthRepository(context: Context) {
         cloudRepository.updatePlayer(player, uid)
     }
 
-    fun login(email: String, password: String, listener: OnCompleteListener<AuthResult>) {
+    /**
+     * Signs in, then restores the player and their cars from the cloud before calling [listener].
+     * If the player can't be read from the cloud, the sign-in is undone and [onError] is called
+     * instead: guessing a new level-1 player there would overwrite the real progress.
+     */
+    fun login(
+        email: String,
+        password: String,
+        onError: (String) -> Unit = {},
+        listener: OnCompleteListener<AuthResult>,
+    ) {
         val hashedPassword = PasswordHasher.hash(password, com.example.cargo.BuildConfig.PASSWORD_SALT)
 
         auth.signInWithEmailAndPassword(email, hashedPassword).addOnCompleteListener { task ->
@@ -52,9 +62,16 @@ class AuthRepository(context: Context) {
 
             val uid = task.result.user?.uid
             scope.launch {
+                val cloudPlayer = try {
+                    cloudRepository.getPlayer(uid)
+                } catch (e: Exception) {
+                    Log.e("Login", "Could not read the player from the cloud", e)
+                    auth.signOut()
+                    onError("Não foi possível carregar os teus dados. Tenta novamente.")
+                    return@launch
+                }
                 try {
-                    // Player: take the cloud copy, or create a local one if the cloud has none
-                    val cloudPlayer = cloudRepository.getPlayer(uid)
+                    // Player: take the cloud copy, or create one only if the cloud really has none
                     val player = cloudPlayer
                         ?: Player(email = email, username = email.substringBefore('@'), password = hashedPassword, level = 1)
                     withContext(Dispatchers.IO) { playerDB.upsertPlayer(player.copy(email = email, password = hashedPassword)) }
@@ -64,7 +81,8 @@ class AuthRepository(context: Context) {
                     val cloudCars = cloudRepository.getCars(uid)
                     // Oldest first: the garage orders by insert id, so the newest must be inserted last
                     cloudCars.sortedBy { it.found_date.orEmpty() }.forEach { cloudCar ->
-                        val car = restorePhoto(cloudCar)
+                        // An unknown date stays unknown ("") instead of becoming "now" in CarDBHelper
+                        val car = restorePhoto(cloudCar).let { it.copy(found_date = it.found_date ?: "") }
                         withContext(Dispatchers.IO) {
                             if (!carsDB.existsByImage(car.image)) carsDB.insertCar(car)
                         }

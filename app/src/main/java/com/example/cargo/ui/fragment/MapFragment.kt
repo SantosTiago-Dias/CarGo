@@ -28,6 +28,7 @@ import com.example.cargo.ui.Model.Tier
 import com.example.cargo.ui.cloud.ServerRepository
 import com.example.cargo.ui.data.AuthRepository
 import com.google.android.gms.location.LocationServices
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.osmdroid.config.Configuration
@@ -232,11 +233,12 @@ class MapFragment : Fragment() {
     /** Loads spots from the server and shows the ones within RADIUS_METERS of the player. */
     private fun refreshSpots() {
         viewLifecycleOwner.lifecycleScope.launch {
-            // The spot's author_name is the player's username (Firebase displayName is never set)
-            val me = context?.let { AuthRepository(it).getCurrentUser()?.username }
+            // Own spots are hidden by uid; the username only matters for old spots without one
+            val myUid = FirebaseAuth.getInstance().currentUser?.uid
+            val myName = context?.let { AuthRepository(it).getCurrentUser()?.username }
             var loadFailed = false
             val allSpots = try {
-                serverRepository.getAllSpots(excludeAuthor = me)
+                serverRepository.getAllSpots(myUid = myUid, myName = myName)
             } catch (e: Exception) {
                 Log.e("MapFragment", "Could not load spots", e)
                 loadFailed = true
@@ -311,7 +313,7 @@ class MapFragment : Fragment() {
         override fun onOpen(item: Any?) {
             mView.findViewById<TextView>(R.id.spotTitle).text = spot.car_name
             mView.findViewById<TextView>(R.id.spotSnippet).text =
-                "${spot.rarity.name} • ${spot.author_name}"
+                "${spot.rarity.label} • ${spot.author_name}"
 
             val photo = mView.findViewById<ImageView>(R.id.spotPhoto)
             val bitmap = spot.toBitmap()

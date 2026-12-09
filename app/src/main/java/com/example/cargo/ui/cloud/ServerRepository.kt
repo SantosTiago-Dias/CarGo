@@ -35,7 +35,7 @@ class ServerRepository {
      * Shares the car photo + its position with everyone connected to the app.
      * The photo is read from car.image (a file path).
      */
-    suspend fun shareSpot(lat: Double, lng: Double, player: Player?, car: Car) {
+    suspend fun shareSpot(lat: Double, lng: Double, player: Player?, car: Car, authorUid: String?) {
         val photoBase64 = photoToBase64(car.image)
 
         val data = hashMapOf(
@@ -43,6 +43,8 @@ class ServerRepository {
             "lng" to lng,
             "photoBase64" to photoBase64,
             "author_name" to (player?.username ?: "Unknown"),
+            // Usernames aren't unique, so the map tells "my spots" apart by the Firebase uid
+            "author_uid" to authorUid.orEmpty(),
             "car_name" to (car.brand + " " + car.model),
             "rarity" to car.rarity.name,
             "timestamp" to Timestamp.now()
@@ -53,14 +55,12 @@ class ServerRepository {
     }
 
     /**
-     * Real-time stream of recent spots near the given position.
-     * Emits a new list every time something changes in the cloud.
+     * The 100 most recent spots, without the current player's own.
      *
-     * @param myLat/myLng      current user position
-     * @param radiusMeters     only spots closer than this are returned
-     * @param maxAgeMinutes    only spots newer than this are returned
+     * @param myUid   the player's Firebase uid: spots with this author_uid are left out
+     * @param myName  the player's username, only used for old spots saved before author_uid existed
      */
-    suspend fun getAllSpots(excludeAuthor: String? = null): List<Spot> {
+    suspend fun getAllSpots(myUid: String? = null, myName: String? = null): List<Spot> {
         val snapshot = spotsCollection
             .orderBy("timestamp", Query.Direction.DESCENDING)
             .limit(100)
@@ -68,7 +68,10 @@ class ServerRepository {
             .await()
 
         return snapshot.documents.mapNotNull { doc ->
-            if (excludeAuthor != null && doc.getString("author_name") == excludeAuthor) return@mapNotNull null
+            val authorUid = doc.getString("author_uid").orEmpty()
+            val mine = if (authorUid.isNotEmpty()) authorUid == myUid
+                       else myName != null && doc.getString("author_name") == myName
+            if (mine) return@mapNotNull null
             val lat = doc.getDouble("lat") ?: return@mapNotNull null
             val lng = doc.getDouble("lng") ?: return@mapNotNull null
 

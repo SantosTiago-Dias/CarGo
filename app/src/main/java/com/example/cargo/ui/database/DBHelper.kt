@@ -35,7 +35,7 @@ open class DBHelper(context: Context) :
         }
 
         val oldColumns = columnsOf(db, TABLE_CARS)
-        // Missing columns get the same defaults CarDBHelper uses for null values
+        // Missing columns get the same defaults CarDBHelper uses for null values (except the date: never invent one)
         val defaults = linkedMapOf(
             COLUMN_ID to "NULL",
             COLUMN_BRAND to "'N/A'",
@@ -52,7 +52,7 @@ open class DBHelper(context: Context) :
             COLUMN_CITY to "'N/A'",
             COLUMN_STATE to "'N/A'",
             COLUMN_COUNTRY to "'N/A'",
-            COLUMN_FOUND_DATE to "datetime('now', 'localtime')",
+            COLUMN_FOUND_DATE to "''", // unknown, shown as "Data desconhecida"
         )
         val selected = defaults.map { (column, default) ->
             val source = when {

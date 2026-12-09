@@ -185,12 +185,17 @@
                 android:layout_centerVertical="true"
                 android:orientation="horizontal">
 
+                <!-- Tabs: colours and underline are switched from HomeFragment -->
                 <LinearLayout
+                    android:id="@+id/tabAll"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minHeight="40dp"
+                    android:gravity="bottom"
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tabAllText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/todos_os_carros"
@@ -199,19 +204,38 @@
                         android:textStyle="bold" />
 
                     <View
+                        android:id="@+id/tabAllUnderline"
                         android:layout_width="match_parent"
                         android:layout_height="2dp"
                         android:layout_marginTop="6dp"
                         android:background="#B488FF" />
                 </LinearLayout>
 
-                <TextView
+                <LinearLayout
+                    android:id="@+id/tabSets"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="20dp"
-                    android:text="@string/sets"
-                    android:textColor="#8A7FA3"
-                    android:textSize="13sp" />
+                    android:minHeight="40dp"
+                    android:gravity="bottom"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tabSetsText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/sets"
+                        android:textColor="#8A7FA3"
+                        android:textSize="13sp" />
+
+                    <View
+                        android:id="@+id/tabSetsUnderline"
+                        android:layout_width="match_parent"
+                        android:layout_height="2dp"
+                        android:layout_marginTop="6dp"
+                        android:background="#B488FF"
+                        android:visibility="invisible" />
+                </LinearLayout>
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton

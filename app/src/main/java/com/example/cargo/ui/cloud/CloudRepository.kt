@@ -26,16 +26,13 @@ class CloudRepository {
         }
     }
 
-    //get data of one player
+    /**
+     * The player's cloud copy, or null if they have none yet.
+     * Throws if the cloud can't be read, so callers never mistake an error for "no player".
+     */
     suspend fun getPlayer(uid: String?): Player? {
         if (uid == null) return null
-
-        return try {
-            players.document(uid).get().await().toObject(Player::class.java)
-        } catch (e: Exception) {
-            Log.e("PlayerRepoCloud", "Error fetching player $uid from cloud", e)
-            null
-        }
+        return players.document(uid).get().await().toObject(Player::class.java)
     }
 
     //update player for xp

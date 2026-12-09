@@ -163,7 +163,7 @@ class ReviewCarActivity : AppCompatActivity() {
             backgroundScope.launch {
                 XpUpdater().updateXpOfPlayer(edited, appContext)
                 CloudRepository().saveCar(uid, edited)
-                ServerRepository().shareSpot(lat, lng, player, edited)
+                ServerRepository().shareSpot(lat, lng, player, edited, uid)
             }
 
             Toast.makeText(this@ReviewCarActivity, "Carro adicionado com sucesso", Toast.LENGTH_SHORT).show()

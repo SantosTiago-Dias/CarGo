@@ -1,6 +1,8 @@
 package com.example.cargo.ui.fragment
 
+import android.graphics.Typeface
 import android.os.Bundle
+import androidx.core.graphics.toColorInt
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -28,6 +30,7 @@ class HomeFragment : Fragment() {
     private lateinit var adapter: CarAdapter
     private var allGroups: List<CarGroup> = emptyList()
     private var sortByRarity = false
+    private var showSetsOnly = false
 
 
 
@@ -56,6 +59,9 @@ class HomeFragment : Fragment() {
         }
 
         binding.searchInput.doAfterTextChanged { showCars() }
+        binding.tabAll.setOnClickListener { selectTab(setsOnly = false) }
+        binding.tabSets.setOnClickListener { selectTab(setsOnly = true) }
+        selectTab(showSetsOnly)
         binding.btnRecent.setOnClickListener {
             sortByRarity = !sortByRarity
             binding.btnRecent.setText(if (sortByRarity) R.string.sort_rarity else R.string.recent)
@@ -81,19 +87,39 @@ class HomeFragment : Fragment() {
         binding.carsFound.text = allGroups.size.toString()
         // EPIC and LEGENDARY are rarer than RARE, so they count too
         binding.rareCars.text = allGroups.count { it.latest.rarity.isRareOrBetter() }.toString()
+        binding.setsStarted.text = allGroups.count { it.isSet }.toString()
+        showCars()
+    }
+
+    /** "Todos os carros" shows every car, "Sets" only the cars found 2 or more times. */
+    private fun selectTab(setsOnly: Boolean) {
+        showSetsOnly = setsOnly
+        binding.tabAllText.setTextColor(if (setsOnly) TAB_INACTIVE else TAB_ACTIVE)
+        binding.tabAllText.setTypeface(null, if (setsOnly) Typeface.NORMAL else Typeface.BOLD)
+        binding.tabAllUnderline.visibility = if (setsOnly) View.INVISIBLE else View.VISIBLE
+        binding.tabSetsText.setTextColor(if (setsOnly) TAB_ACTIVE else TAB_INACTIVE)
+        binding.tabSetsText.setTypeface(null, if (setsOnly) Typeface.BOLD else Typeface.NORMAL)
+        binding.tabSetsUnderline.visibility = if (setsOnly) View.VISIBLE else View.INVISIBLE
         showCars()
     }
 
     private fun showCars() {
         val query = binding.searchInput.text.toString().trim()
-        val filtered = allGroups.filter {
+        val inTab = if (showSetsOnly) allGroups.filter { it.isSet } else allGroups
+        val filtered = inTab.filter {
             query.isEmpty() || "${it.latest.brand} ${it.latest.model}".contains(query, ignoreCase = true)
         }
 
         val shown = if (sortByRarity) filtered.sortedByDescending { it.latest.rarity } else filtered
         adapter.submit(shown)
         binding.emptyGarage.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
-        binding.emptyGarage.setText(if (allGroups.isEmpty()) R.string.garage_empty else R.string.garage_no_results)
+        binding.emptyGarage.setText(
+            when {
+                allGroups.isEmpty() -> R.string.garage_empty
+                inTab.isEmpty() -> R.string.garage_no_sets
+                else -> R.string.garage_no_results
+            }
+        )
     }
 
     override fun onDestroyView() {
@@ -103,6 +129,9 @@ class HomeFragment : Fragment() {
     }
 
     companion object {
+        private val TAB_ACTIVE = "#FFFFFF".toColorInt()
+        private val TAB_INACTIVE = "#8A7FA3".toColorInt()
+
         fun newInstance() = HomeFragment()
     }
 }

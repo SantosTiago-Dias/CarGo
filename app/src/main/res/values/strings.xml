@@ -99,6 +99,8 @@
     <string name="search_hint">Procurar marca ou modelo</string>
     <string name="garage_empty">Ainda não tens carros.\nToca em Foto para encontrar o primeiro!</string>
     <string name="garage_no_results">Nenhum carro corresponde à pesquisa</string>
+    <string name="garage_no_sets">Ainda não tens sets.\nEncontra o mesmo carro 2 vezes para começar um!</string>
+    <string name="data_desconhecida">Data desconhecida</string>
     <string name="sets_iniciados">SETS INICIADOS</string>
     <string name="todos_os_carros">Todos os carros</string>
     <string name="sets">Sets</string>
