@@ -12,9 +12,75 @@ open class DBHelper(context: Context) :
         db.execSQL(SQL_CREATE_PLAYERS)
     }
 
+    /**
+     * Runs each step from the installed version up to DATABASE_VERSION, keeping the user's data.
+     * Already inside a transaction (SQLiteOpenHelper opens one), so a failed step rolls back.
+     * When you change the schema: bump DATABASE_VERSION, update the CREATE statement for fresh
+     * installs and add a step here, e.g. `if (oldVersion < 5) db.execSQL("ALTER TABLE ... ADD COLUMN ...")`.
+     */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-
+        if (oldVersion < 4) migrateToV4(db)
     }
+
+    /**
+     * Versions 1-3 had varying car tables (v1: only brand/model, v2: "make" instead of "brand",
+     * then no tier/location/date), so rebuild the table and copy whatever columns the old one has.
+     */
+    private fun migrateToV4(db: SQLiteDatabase) {
+        if (!tableExists(db, TABLE_PLAYERS)) db.execSQL(SQL_CREATE_PLAYERS)
+
+        if (!tableExists(db, TABLE_CARS)) {
+            db.execSQL(SQL_CREATE_CARS)
+            return
+        }
+
+        val oldColumns = columnsOf(db, TABLE_CARS)
+        // Missing columns get the same defaults CarDBHelper uses for null values
+        val defaults = linkedMapOf(
+            COLUMN_ID to "NULL",
+            COLUMN_BRAND to "'N/A'",
+            COLUMN_MODEL to "'N/A'",
+            COLUMN_RANGE_YEAR to "'N/A'",
+            COLUMN_COLOR to "'N/A'",
+            COLUMN_MODIFICATIONS_VISIBLE to "'N/A'",
+            COLUMN_MODIFICATION_STATUS to "'N/A'",
+            COLUMN_ENGINE to "'N/A'",
+            COLUMN_POWER to "0",
+            COLUMN_CONFIDANTE to "0",
+            COLUMN_IMAGE to "''",
+            COLUMN_TIER to "'COMMON'",
+            COLUMN_CITY to "'N/A'",
+            COLUMN_STATE to "'N/A'",
+            COLUMN_COUNTRY to "'N/A'",
+            COLUMN_FOUND_DATE to "datetime('now', 'localtime')",
+        )
+        val selected = defaults.map { (column, default) ->
+            val source = when {
+                column in oldColumns -> column
+                column == COLUMN_BRAND && "make" in oldColumns -> "make" // v2 name
+                else -> null
+            }
+            if (source == null) default else "COALESCE($source, $default)"
+        }
+
+        db.execSQL("ALTER TABLE $TABLE_CARS RENAME TO ${TABLE_CARS}_old")
+        db.execSQL(SQL_CREATE_CARS)
+        db.execSQL(
+            "INSERT INTO $TABLE_CARS (${defaults.keys.joinToString()}) " +
+                "SELECT ${selected.joinToString()} FROM ${TABLE_CARS}_old"
+        )
+        db.execSQL("DROP TABLE ${TABLE_CARS}_old")
+    }
+
+    private fun tableExists(db: SQLiteDatabase, table: String): Boolean =
+        db.rawQuery("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", arrayOf(table))
+            .use { it.moveToFirst() }
+
+    private fun columnsOf(db: SQLiteDatabase, table: String): Set<String> =
+        db.rawQuery("PRAGMA table_info($table)", null).use { cursor ->
+            val nameIndex = cursor.getColumnIndexOrThrow("name")
+            buildSet { while (cursor.moveToNext()) add(cursor.getString(nameIndex)) }
+        }
 
     override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         db.execSQL("DROP TABLE IF EXISTS $TABLE_CARS")

@@ -125,6 +125,10 @@ class AuthRepository(context: Context) {
         if (password.isEmpty()) {
             return "Indica a palavra-passe"
         }
+        // Firebase only ever sees the long hash, so its own 6-character minimum never applies
+        if (password.length < MIN_PASSWORD_LENGTH) {
+            return "A palavra-passe tem de ter pelo menos $MIN_PASSWORD_LENGTH caracteres"
+        }
         if (confirmPassword.isEmpty()) {
             return "Confirma a palavra-passe"
         }
@@ -141,6 +145,8 @@ class AuthRepository(context: Context) {
     }
 
     companion object {
+        const val MIN_PASSWORD_LENGTH = 6
+
         // App-wide scope: login/sync work must outlive the screen that started it
         private val scope = MainScope()
     }

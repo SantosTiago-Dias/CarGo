@@ -23,6 +23,12 @@ class LoginActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState);
+        // First launch: explain the game before asking to log in
+        if (!OnboardingActivity.isDone(this)) {
+            startActivity(Intent(this, OnboardingActivity::class.java))
+            finish()
+            return
+        }
         auth = AuthRepository(this)
         if (auth.getCurrentUser() != null)
         {

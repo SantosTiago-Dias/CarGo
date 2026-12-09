@@ -126,4 +126,17 @@
     <string name="guardar_carro">Guardar carro</string>
     <string name="a_identificar">A identificar o carro…</string>
     <string name="a_carregar_mapa">A obter a tua localização…</string>
+
+    <!-- Onboarding (shown once, on first launch) -->
+    <string name="onboarding_skip">Saltar</string>
+    <string name="onboarding_next">Seguinte</string>
+    <string name="onboarding_start">Começar</string>
+    <string name="onboarding_title_photo">Fotografa carros</string>
+    <string name="onboarding_text_photo">Viste um carro interessante na rua? Toca em Foto e tira-lhe uma fotografia.</string>
+    <string name="onboarding_title_ai">A IA identifica-o</string>
+    <string name="onboarding_text_ai">Marca, modelo, ano, motor e potência. Confirma ou corrige os dados antes de guardar.</string>
+    <string name="onboarding_title_xp">Ganha XP e sobe de nível</string>
+    <string name="onboarding_text_xp">Cada carro tem uma raridade, de Comum a Lendário. Quanto mais raro, mais XP: de 10 a 1000. Cada 1000 XP é um nível.</string>
+    <string name="onboarding_title_map">Explora o mapa</string>
+    <string name="onboarding_text_map">Os teus carros vão para a garagem e para o mapa, onde vês o que outros jogadores encontraram até 30 km de ti.</string>
 </resources>
