@@ -29,13 +29,15 @@ The app's interface is in Portuguese.
 
 ## Features
 
+- **Onboarding**: on the first launch, 4 short pages explain how the app works.
 - **Login / Register** with email and password (Firebase Auth).
 - **Camera**: take a photo of a car with CameraX.
-- **AI identification**: the photo is sent to Groq, which returns the make, model, year range, colour,
+- **AI identification**: the photo is sent to AI, which returns the make, model, year range, colour,
   engine, horsepower, modifications and a rarity tier.
 - **Review screen**: confirm or correct what the AI found before saving the car.
 - **Garage**: every car you found, with search, sorting (recent / rarity) and *sets* (the same make + model
-  found several times is grouped as one car with several sightings).
+  found several times is grouped as one car with several sightings). The **Sets** tab lists the cars
+  you found 2 or more times.
 - **Car details**: specs, rarity, first sighting and all your sightings of that car, with the place
   where each photo was taken.
 - **Rarity and XP**:
@@ -50,10 +52,9 @@ The app's interface is in Portuguese.
 
   Every 1000 XP is one level.
 - **Map**: shows your live position and the cars other players spotted within **30 km**. Pins are
-  coloured by rarity, and tapping one shows the photo. The map refreshes every 30 seconds.
+  coloured by rarity, and tapping one shows the photo.
 - **Profile**: level, total XP, number of cars found, points needed for the next level, and logout.
-- **Cloud backup**: your profile, cars and photos are stored in Firestore, so if you reinstall the app
-  and log in again everything comes back.
+- **Cloud backup**: all data is store in cloud for backup.
 
 ---
 
@@ -68,17 +69,17 @@ Projeto/
 │       └── main/
 │           ├── AndroidManifest.xml
 │           ├── java/com/example/cargo/ui/
-│           │   ├── activity/      # Login, Register, Main (bottom bar), Camera, ReviewCar
-│           │   ├── fragment/      # Home (garage), DataCar (details), Map, Profile
-│           │   ├── adapter/       # IdentifyCar (Groq), CarAdapter, XpUpdater, PlaceResolver, ImageLoader
-│           │   ├── cloud/         # CloudRepository (players/cars), ServerRepository (map spots)
-│           │   ├── data/          # AuthRepository (login, register, restore from cloud)
-│           │   ├── database/      # SQLite helpers (DBHelper, CarDBHelper, PlayerDBHelper)
-│           │   └── Model/         # Car, Player, Spot, Tier, PasswordHasher
-│           └── res/               # layouts, drawables, icons, strings (Portuguese)
-├── gradle/libs.versions.toml      # library versions
-├── gradle.properties              # Gradle settings + shared password hashing parameters
-└── local.properties               # YOUR secrets and SDK path (not in git, see below)
+│           │   ├── activity/      
+│           │   ├── fragment/      
+│           │   ├── adapter/       
+│           │   ├── cloud/         
+│           │   ├── data/          
+│           │   ├── database/      
+│           │   └── Model/         
+│           └── res/               
+├── gradle/libs.versions.toml      
+├── gradle.properties              
+└── local.properties               
 ```
 
 ### How the pieces fit together
@@ -99,7 +100,7 @@ Projeto/
 |---|---|
 | `players` | One document per user (username, level, XP progress) |
 | `cars` | The cars each user found, including the photo as Base64 |
-| `spots` | Sightings shared on the map (position, photo, car name, rarity, author) |
+| `spots` | Sightings shared on the map (position, photo, car name, rarity, author name and uid) |
 
 ---
 
@@ -172,13 +173,3 @@ Or from the command line:
 - The app asks for **camera** and **location** permissions the first time; accept both.
 
 ---
-
-## Security notes
-
-- The Groq key is read from `local.properties` at build time (`BuildConfig`) so it is not on GitHub.
-- The password-hashing parameters are in `gradle.properties` so anyone can build the project. On their
-  own they don't reveal any password.
-- The Groq key still ends up inside the APK. To hide them completely, the Groq calls would need to go through
-  a server of our own.
-- Passwords are hashed in the app (scrypt, `PasswordHasher.kt`) before they are sent to Firebase, so the
-  plain-text password is never stored.
